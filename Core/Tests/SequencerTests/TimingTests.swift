@@ -112,6 +112,45 @@ import Testing
         #expect(restored == changed)
     }
 
+    @Test func scenesKeepTheirOwnPatternsAndOldProjectsBecomeSceneOne() {
+        var project = Project(name: "Test")
+        project.editPattern(for: .a) { $0.add(Note(tick: 0, pad: 0)) }
+        project.selectScene(1)
+        #expect(project.scenes.count == Project.sceneCount)
+        #expect(project.pattern(for: .a) == nil)
+        project.editPattern(for: .a) { $0.add(Note(tick: 48, pad: 3)) }
+        #expect(PatternCompiler.compile(project, swing: 0).events.map(\.tick) == [48])
+        project.selectScene(0)
+        #expect(PatternCompiler.compile(project, swing: 0).events.map(\.tick) == [0])
+        #expect(project.sceneHasNotes(1))
+        #expect(!project.sceneHasNotes(2))
+    }
+
+    @Test func songModePlaysScenesWithNotesInOrderAndSkipsEmptyOnes() {
+        var project = Project(name: "Test")
+        project.editPattern(for: .a) { $0.add(Note(tick: 0, pad: 0)) }
+        project.selectScene(2)
+        project.editPattern(for: .b) { $0.add(Note(tick: 24, pad: 1)) }
+        project.songMode = true
+        let compiled = PatternCompiler.compile(project, swing: 0)
+        #expect(compiled.lengthInTicks == 2 * Pattern.ticksPerBar)
+        #expect(compiled.events.map(\.tick) == [0, Pattern.ticksPerBar + 24])
+        #expect(compiled.events.map(\.slot) == [0, 13])
+    }
+
+    @Test func copyingASceneDuplicatesPatternsSoEditsStaySeparate() {
+        var project = Project(name: "Test")
+        project.editPattern(for: .a) { $0.add(Note(tick: 0, pad: 0)) }
+        project.copyScene(from: 0, to: 1)
+        project.selectScene(1)
+        project.editPattern(for: .a) { $0.add(Note(tick: 96, pad: 0)) }
+        #expect(project.pattern(for: .a, inScene: 0)?.notes.count == 1)
+        #expect(project.pattern(for: .a, inScene: 1)?.notes.count == 2)
+        // Copying over a scene again leaves no orphaned patterns behind.
+        project.copyScene(from: 0, to: 1)
+        #expect(project.patterns.count == 2)
+    }
+
     @Test func undoAndRedoWalkTheHistory() {
         var stack = UndoStack<Int>()
         stack.record(1)

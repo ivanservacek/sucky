@@ -52,9 +52,8 @@ extension DeviceState {
             toggleAmbient()
         case .setTempo(let bpm):
             tempoKnob = min(1, max(0, (bpm - 60) / 140))
-        case .selectScene:
-            // Scenes are not built yet; the message is understood and ignored.
-            break
+        case .selectScene(let index):
+            selectScene(index)
         case .punchIn(let slot, let isHeld):
             guard let kind = PunchKind(rawValue: slot) else { return }
             if isHeld { holdPunch(kind) } else { releasePunch(kind) }

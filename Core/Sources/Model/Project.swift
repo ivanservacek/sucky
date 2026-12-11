@@ -22,6 +22,10 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
     public var ducking: Bool
     public var compressor: Bool
     public var ambient: AmbientSettings
+    /// The scene being played and edited.
+    public var currentScene = 0
+    /// Plays the scenes one after another instead of looping the current one.
+    public var songMode = false
 
     /// Projects saved before effects existed open with the defaults.
     public init(from decoder: any Decoder) throws {
@@ -39,6 +43,8 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
             compressor: try container.decodeIfPresent(Bool.self, forKey: .compressor) ?? true,
             ambient: try container.decodeIfPresent(AmbientSettings.self, forKey: .ambient) ?? AmbientSettings()
         )
+        currentScene = try container.decodeIfPresent(Int.self, forKey: .currentScene) ?? 0
+        songMode = try container.decodeIfPresent(Bool.self, forKey: .songMode) ?? false
     }
 
     public init(
@@ -80,18 +86,77 @@ extension Project {
 }
 
 extension Project {
+    public static let sceneCount = 4
+
+    /// The pattern the group plays in the current scene.
     public func pattern(for group: GroupID) -> Pattern? {
-        patterns.first { $0.group == group }
+        pattern(for: group, inScene: currentScene)
     }
 
-    /// Changes the group's pattern, creating a one-bar pattern first if it has none.
+    /// A project that never used scenes keeps one pattern per group; that is scene one.
+    public func pattern(for group: GroupID, inScene index: Int) -> Pattern? {
+        guard !scenes.isEmpty else {
+            return index == 0 ? patterns.first { $0.group == group } : nil
+        }
+        guard scenes.indices.contains(index), let id = scenes[index].patternIDs[group] else { return nil }
+        return patterns.first { $0.id == id }
+    }
+
+    public func patterns(inScene index: Int) -> [Pattern] {
+        GroupID.allCases.compactMap { pattern(for: $0, inScene: index) }
+    }
+
+    public func sceneHasNotes(_ index: Int) -> Bool {
+        patterns(inScene: index).contains { !$0.notes.isEmpty }
+    }
+
+    /// Changes the group's pattern in the current scene, creating a one-bar pattern first if it has none.
     public mutating func editPattern(for group: GroupID, _ change: (inout Pattern) -> Void) {
-        if let index = patterns.firstIndex(where: { $0.group == group }) {
+        if let id = pattern(for: group)?.id, let index = patterns.firstIndex(where: { $0.id == id }) {
             change(&patterns[index])
         } else {
             var pattern = Pattern(group: group)
             change(&pattern)
             patterns.append(pattern)
+            if !scenes.isEmpty, scenes.indices.contains(currentScene) {
+                scenes[currentScene].patternIDs[group] = pattern.id
+            }
         }
+    }
+
+    /// Turns the single set of patterns of an older project into scene one of four.
+    private mutating func prepareScenes() {
+        guard scenes.count < Self.sceneCount else { return }
+        if scenes.isEmpty {
+            var first = SongScene()
+            for group in GroupID.allCases {
+                first.patternIDs[group] = patterns.first { $0.group == group }?.id
+            }
+            scenes = [first]
+        }
+        while scenes.count < Self.sceneCount {
+            scenes.append(SongScene())
+        }
+    }
+
+    public mutating func selectScene(_ index: Int) {
+        prepareScenes()
+        currentScene = min(max(0, index), Self.sceneCount - 1)
+    }
+
+    /// Replaces a scene with a copy of another, so a variation starts from what already plays.
+    public mutating func copyScene(from source: Int, to target: Int) {
+        prepareScenes()
+        guard scenes.indices.contains(source), scenes.indices.contains(target), source != target else { return }
+        let replaced = Set(scenes[target].patternIDs.values)
+        patterns.removeAll { replaced.contains($0.id) }
+        var copy = SongScene()
+        for pattern in patterns(inScene: source) {
+            var duplicate = pattern
+            duplicate.id = UUID()
+            patterns.append(duplicate)
+            copy.patternIDs[pattern.group] = duplicate.id
+        }
+        scenes[target] = copy
     }
 }

@@ -1403,16 +1403,6 @@
         }
       }
     },
-    "Track. Tap again for MIDI": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopa. Ťukni znova pre MIDI"
-          }
-        }
-      }
-    },
     "Follows MIDI knob %lld": {
       "localizations": {
         "sk": {
@@ -1629,6 +1619,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "MIDI a export. Ťukni a zavri"
+          }
+        }
+      }
+    },
+    "Track. Tap again for song": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopa. Ťukni znova pre skladbu"
+          }
+        }
+      }
+    },
+    "Song. Tap again for MIDI": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skladba. Ťukni znova pre MIDI"
+          }
+        }
+      }
+    },
+    "Scene %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scéna %lld"
+          }
+        }
+      }
+    },
+    "Empty. Record or tap steps": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prázdna. Nahraj alebo ťukni kroky"
+          }
+        }
+      }
+    },
+    "Copy of scene %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kópia scény %lld"
+          }
+        }
+      }
+    },
+    "Song": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skladba"
+          }
+        }
+      }
+    },
+    "Plays the scenes in order": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hrá scény po poradí"
+          }
+        }
+      }
+    },
+    "Off. Loops one scene": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyp. Opakuje jednu scénu"
+          }
+        }
+      }
+    },
+    "Song: scenes with notes play in order": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skladba: scény s notami hrajú po poradí"
+          }
+        }
+      }
+    },
+    "Scene %lld loops": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scéna %lld sa opakuje"
+          }
+        }
+      }
+    },
+    "Scene": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scéna"
+          }
+        }
+      }
+    },
+    "Copy to next": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopíruj do ďalšej"
           }
         }
       }

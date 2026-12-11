@@ -24,6 +24,7 @@ struct MainScreen: View {
                         case .sound: PadEditorPanel()
                         case .steps: StepKeysPanel()
                         case .track: TrackToolsPanel()
+                        case .song: SongPanel()
                         case .midi: MidiPanel()
                         }
                     } else if state.isAmbient {
@@ -159,6 +160,10 @@ private struct MainScreenPreview: View {
         .environment(\.simulatedFold, .horizontal)
 }
 
-#Preview("MIDI, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
+#Preview("Song, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
     MainScreenPreview(more: 4)
+}
+
+#Preview("MIDI, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
+    MainScreenPreview(more: 5)
 }

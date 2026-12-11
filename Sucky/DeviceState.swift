@@ -25,7 +25,7 @@ final class DeviceState {
 
     /// What the MORE key shows; each press moves to the next page, then closes.
     enum MorePage {
-        case sound, steps, track, midi
+        case sound, steps, track, song, midi
     }
 
     /// On-screen controls a MIDI knob can be taught to move.
@@ -42,7 +42,7 @@ final class DeviceState {
     var showsMore = false
     private(set) var morePage: MorePage = .sound
     /// The step the lock knobs work on: the one touched last.
-    private(set) var selectedStep = 0
+    var selectedStep = 0
     /// How far the SHIFT knob has moved the selected track.
     private var trackShift = 0
     var showsImporter = false
@@ -54,7 +54,7 @@ final class DeviceState {
     var level = 0.8
     var swing = 0.0
     private(set) var metronomeOn = true
-    private var history = UndoStack<Project>()
+    var history = UndoStack<Project>()
     /// The punch-in effect a finger is holding right now, if any.
     private(set) var heldPunch: PunchKind?
     /// The pad the editor works on: the one touched last.
@@ -369,7 +369,7 @@ final class DeviceState {
 
     /// Hands the current patterns to the engine. `armedSlot` marks a note the user just played
     /// by hand, so the sequencer does not play it a second time in the same pass.
-    private func sendPattern(armedSlot: Int? = nil, armedTick: Int = 0) {
+    func sendPattern(armedSlot: Int? = nil, armedTick: Int = 0) {
         var compiled = PatternCompiler.compile(project, swing: swing)
         if let armedSlot {
             let nextLoop = engine.playheadLoop + 1
@@ -932,8 +932,11 @@ final class DeviceState {
             say(title, String(localized: "Steps. Tap again for track"))
         case .steps:
             morePage = .track
-            say(title, String(localized: "Track. Tap again for MIDI"))
+            say(title, String(localized: "Track. Tap again for song"))
         case .track:
+            morePage = .song
+            say(title, String(localized: "Song. Tap again for MIDI"))
+        case .song:
             morePage = .midi
             say(title, String(localized: "MIDI and export. Tap to close"))
         case .midi:

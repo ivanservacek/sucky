@@ -62,18 +62,38 @@ public enum PatternCompiler {
     /// Tracks of different lengths only line up again after a long time; the loop is cut here.
     public static let maximumBars = 64
 
-    /// Every track repeats until all of them line up again, or until `maximumBars`.
+    /// The current scene as one loop, or in song mode every scene that has notes, in order.
     public static func compile(_ project: Project, swing: Double) -> (events: [ScheduledEvent], lengthInTicks: Int) {
+        let chain = (0..<Project.sceneCount).filter { project.sceneHasNotes($0) }
+        guard project.songMode, chain.count > 1 else {
+            return compile(project.patterns(inScene: project.currentScene), swing: swing)
+        }
+        var events: [ScheduledEvent] = []
+        var start = 0
+        for scene in chain {
+            let part = compile(project.patterns(inScene: scene), swing: swing)
+            events += part.events.map { event in
+                var moved = event
+                moved.tick += start
+                return moved
+            }
+            start += part.lengthInTicks
+        }
+        return (events, start)
+    }
+
+    /// Every track repeats until all of them line up again, or until `maximumBars`.
+    public static func compile(_ patterns: [Pattern], swing: Double) -> (events: [ScheduledEvent], lengthInTicks: Int) {
         let limit = maximumBars * Pattern.ticksPerBar
         var length = Pattern.ticksPerBar
-        for pattern in project.patterns {
+        for pattern in patterns {
             length = commonMultiple(length, pattern.lengthInTicks, limit: limit)
             for pad in Set(pattern.notes.map(\.pad)) {
                 length = commonMultiple(length, pattern.steps(forPad: pad) * Pattern.ticksPerStep, limit: limit)
             }
         }
         var events: [ScheduledEvent] = []
-        for pattern in project.patterns {
+        for pattern in patterns {
             let groupOffset = (GroupID.allCases.firstIndex(of: pattern.group) ?? 0) * PadGroup.padCount
             for note in pattern.notes {
                 let period = pattern.steps(forPad: note.pad) * Pattern.ticksPerStep
