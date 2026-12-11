@@ -20,6 +20,7 @@ public struct SurfaceArrangement: Equatable, Sendable {
         size: CGSize,
         fold: CGRect?,
         expandsDisplay: Bool = false,
+        minimumSurfaceHeight: CGFloat = 0,
         spacing: CGFloat = Metrics.bodyPadding
     ) -> SurfaceArrangement {
         let half = spacing / 2
@@ -54,9 +55,11 @@ public struct SurfaceArrangement: Equatable, Sendable {
         }
         // A narrow body shows the panel only on request, and gives it room by shrinking the keys.
         let showsPanel = size.width >= panelMinimumWidth || expandsDisplay
-        let displayHeight = showsPanel
+        var displayHeight = showsPanel
             ? (size.height * (size.width >= panelMinimumWidth ? 0.4 : 0.45)).rounded()
             : max(72, (size.height * 0.15).rounded())
+        // The keys below must stay full touch targets, so the display yields first.
+        displayHeight = max(72, min(displayHeight, size.height - spacing - minimumSurfaceHeight))
         return SurfaceArrangement(
             axis: .vertical,
             displayFrame: CGRect(x: 0, y: 0, width: size.width, height: displayHeight),

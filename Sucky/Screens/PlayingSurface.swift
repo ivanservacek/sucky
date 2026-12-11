@@ -5,13 +5,16 @@ import SwiftUI
 /// Everything the hands touch: knobs, fader, group and mode keys, transport and the twelve pads.
 /// The order never changes between layouts, so nothing has to be relearned.
 struct PlayingSurface: View {
+    /// Seven rows of the smallest allowed keys.
+    static let minimumHeight = 7 * Metrics.minimumKeySize + 6 * Metrics.gridSpacing
+
     @Environment(DeviceState.self) private var state
 
     var body: some View {
         @Bindable var state = state
         UnitGrid(columns: 4) {
             Knob("Level", value: $state.level)
-            Knob("Tone", value: $state.tone)
+            Knob("Tempo", value: $state.tempoKnob)
             Fader("Fader", value: $state.fader)
                 .unitSpan(2)
 
@@ -60,7 +63,6 @@ struct PlayingSurface: View {
             }
         }
         .onChange(of: state.level) { state.levelChanged() }
-        .onChange(of: state.tone) { state.toneChanged() }
         .onChange(of: state.fader) { _, value in state.turned(String(localized: "Fader"), to: value) }
     }
 }

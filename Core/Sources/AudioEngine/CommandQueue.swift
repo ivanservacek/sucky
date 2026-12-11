@@ -4,6 +4,7 @@ import Synchronization
 struct EngineCommand: BitwiseCopyable {
     enum Kind: UInt8, BitwiseCopyable {
         case trigger, release, loadSlot, configureSlot, masterLevel, tone, stopAll
+        case setPattern, play, stop, tempo, metronome
     }
 
     var kind: Kind
@@ -15,6 +16,15 @@ struct EngineCommand: BitwiseCopyable {
     var start: Int = 0
     var mode: UInt8 = 0
     var choke: Int32 = 0
+    var events: UnsafePointer<SequenceEvent>?
+}
+
+/// A trigger in the form the render thread reads.
+struct SequenceEvent: BitwiseCopyable {
+    var tick: Int32
+    var slot: Int32
+    var velocity: Float
+    var firstLoop: Int32
 }
 
 /// Lock-free single-producer, single-consumer ring buffer.

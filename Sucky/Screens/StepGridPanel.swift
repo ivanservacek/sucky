@@ -2,29 +2,44 @@ import DesignSystem
 import Model
 import SwiftUI
 
-/// Secondary panel: sixteen steps for each of the four groups.
+/// Secondary panel: the sixteen steps of the pad touched last, one row per beat.
 struct StepGridPanel: View {
     @Environment(DeviceState.self) private var state
-    @Environment(\.colorway) private var colorway
 
     var body: some View {
-        let palette = colorway.palette
+        @Bindable var state = state
+        let pattern = state.selectedPattern
+        let padIndex = state.selectedPadIndex
         VStack(alignment: .leading, spacing: Metrics.gridSpacing) {
-            PrintedLabel("Steps")
-            ForEach(GroupID.allCases) { group in
-                HStack(spacing: 3) {
-                    PrintedLabel(verbatim: group.label)
-                    ForEach(0..<16, id: \.self) { step in
-                        Rectangle()
-                            .strokeBorder(step % 4 == 0 ? palette.ink : palette.outline, lineWidth: Metrics.outlineWidth)
-                            .background(group == state.selectedGroup ? palette.key : .clear)
-                    }
-                }
-                .frame(maxHeight: .infinity)
+            if pattern.notes.isEmpty {
+                PrintedLabel("Press record and tap pads")
+            } else {
+                PrintedLabel("Steps for pad \(padIndex + 1)")
             }
-            PrintedLabel("Press record and tap pads")
+            // Redraws with the display so the playhead moves without storing it in the model.
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: !state.isPlaying)) { _ in
+                let playhead = state.isPlaying ? state.playheadStep() : nil
+                UnitGrid(columns: 4) {
+                    ForEach(0..<16, id: \.self) { step in
+                        DeviceKey(
+                            verbatim: String(step + 1),
+                            role: playhead == step ? .dark : .standard,
+                            isLit: pattern.hasNote(step: step, pad: padIndex)
+                        ) {
+                            state.toggleStep(step)
+                        }
+                    }
+                    Knob("Swing", value: $state.swing)
+                    DeviceKey("Click", symbol: "metronome", isLit: state.metronomeOn) {
+                        state.toggleMetronome()
+                    }
+                    DeviceKey("Clear", symbol: "trash") {
+                        state.clearPattern()
+                    }
+                    .unitSpan(2)
+                }
+            }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Steps, empty. Press record and tap pads"))
+        .onChange(of: state.swing) { state.swingChanged() }
     }
 }

@@ -1,4 +1,5 @@
 import Model
+import Sequencer
 import Testing
 @testable import AudioEngine
 
@@ -139,6 +140,49 @@ import Testing
     @Test func peaksSummarizeTheWaveform() {
         let buffer = SampleBuffer(samples: [0, 0.5, 0, 0, -1, 0, 0, 0.25], sampleRate: 48_000)
         #expect(buffer.peaks(count: 4) == [0.5, 0, 1, 0.25])
+    }
+
+    @Test func sequencerFiresEventsOnExactFramesAndLoops() {
+        // An impulse sample makes each trigger visible as a single loud frame.
+        let buffer = SampleBuffer(samples: [1, 0, 0, 0], sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        // 120 BPM at 48 kHz: one tick is 250 frames, one sixteenth step is 6000 frames.
+        let table = EventTable([
+            ScheduledEvent(tick: 0, slot: 0, velocity: 1),
+            ScheduledEvent(tick: 24, slot: 0, velocity: 1),
+        ])
+        core.queue.push(EngineCommand(kind: .tempo, rate: 120))
+        core.queue.push(EngineCommand(kind: .setPattern, frameCount: table.count, start: 48, events: UnsafePointer(table.events)))
+        core.queue.push(EngineCommand(kind: .play, start: 0))
+        var output: [Float] = []
+        for _ in 0..<50 {
+            output += render(core, frames: 512)
+        }
+        let hits = output.indices.filter { output[$0] > 0.5 }
+        // The pattern is 48 ticks (12000 frames) long, so it repeats.
+        #expect(hits == [0, 6000, 12_000, 18_000, 24_000])
+        #expect(core.playheadLoop.load(ordering: .relaxed) == 2)
+    }
+
+    @Test func countInClicksButPlaysNoNotesAndStopSilencesTheTransport() {
+        let buffer = SampleBuffer(samples: [Float](repeating: 0.9, count: 64), sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        let table = EventTable([ScheduledEvent(tick: 0, slot: 0, velocity: 1)])
+        core.queue.push(EngineCommand(kind: .tempo, rate: 120))
+        core.queue.push(EngineCommand(kind: .setPattern, frameCount: 1, start: 384, events: UnsafePointer(table.events)))
+        core.queue.push(EngineCommand(kind: .play, start: -96))
+        let countIn = render(core, frames: 12_000)
+        let countInPeak = countIn.map { abs($0) }.max() ?? 0
+        #expect(countInPeak > 0.05)
+        #expect(countInPeak < 0.5)
+        #expect(core.activeVoiceCount == 0)
+        let firstBeat = render(core, frames: 24_000)
+        #expect((firstBeat.map { abs($0) }.max() ?? 0) > 0.6)
+        core.queue.push(EngineCommand(kind: .stop))
+        _ = render(core, frames: 4096)
+        let afterStop = render(core, frames: 48_000)
+        #expect(afterStop.allSatisfy { $0 == 0 })
+        #expect(core.playheadTick.load(ordering: .relaxed) == Int.min)
     }
 
     @Test func queueKeepsOrderAndRefusesWhenFull() {

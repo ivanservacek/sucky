@@ -1,5 +1,6 @@
 import AVFoundation
 import Model
+import Sequencer
 
 /// The app-facing sampler. Owns the audio graph and forwards every change to the render
 /// thread through a lock-free queue, so the UI never blocks audio and audio never blocks the UI.
@@ -17,6 +18,7 @@ public final class SamplerEngine {
     private var pending: [EngineCommand] = []
     private var configurationChanges: Task<Void, Never>?
     private var frameCounts: [Int: Int] = [:]
+    private var tables: [EventTable] = []
 
     public init() {}
 
@@ -33,8 +35,9 @@ public final class SamplerEngine {
         guard !isRunning else { return }
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
-        // Play and record from the start, so beginning a recording never reconfigures playback.
-        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+        // Playback only: asking for input here would raise the microphone prompt at launch.
+        // The recorder switches the category when the user first records.
+        try session.setCategory(.playback, mode: .default)
         try session.setPreferredIOBufferDuration(0.005)
         try session.setActive(true)
         #endif
@@ -61,6 +64,12 @@ public final class SamplerEngine {
         }
         pending.forEach { core.queue.push($0) }
         pending.removeAll()
+    }
+
+    /// Empties a slot so its pad is silent.
+    public func unload(slot: Int) {
+        frameCounts[slot] = nil
+        send(EngineCommand(kind: .loadSlot, slot: Int32(slot)))
     }
 
     public func load(_ buffer: SampleBuffer, slot: Int) {
@@ -100,6 +109,44 @@ public final class SamplerEngine {
         send(EngineCommand(kind: .tone, value: Float(tone)))
     }
 
+    // MARK: Sequencer
+
+    /// Replaces what the sequencer plays. Safe while playing.
+    public func setPattern(_ events: [ScheduledEvent], lengthInTicks: Int) {
+        let table = EventTable(events)
+        tables.append(table)
+        // The render thread only ever reads the newest table it was sent.
+        if tables.count > 8 { tables.removeFirst() }
+        send(EngineCommand(kind: .setPattern, frameCount: table.count, start: lengthInTicks, events: UnsafePointer(table.events)))
+    }
+
+    /// Starts the transport. A negative tick plays a count-in first.
+    public func play(fromTick tick: Int = 0) {
+        send(EngineCommand(kind: .play, start: tick))
+    }
+
+    public func stop() {
+        send(EngineCommand(kind: .stop))
+    }
+
+    public func setTempo(_ bpm: Double) {
+        send(EngineCommand(kind: .tempo, rate: bpm))
+    }
+
+    public func setMetronome(_ isOn: Bool) {
+        send(EngineCommand(kind: .metronome, mode: isOn ? 1 : 0))
+    }
+
+    /// Where the playhead is, or nil when stopped. Negative during the count-in.
+    public var playheadTick: Int? {
+        guard let tick = core?.playheadTick.load(ordering: .relaxed), tick != Int.min else { return nil }
+        return tick
+    }
+
+    public var playheadLoop: Int {
+        core?.playheadLoop.load(ordering: .relaxed) ?? 0
+    }
+
     public func stopAll() {
         send(EngineCommand(kind: .stopAll))
     }
@@ -116,4 +163,23 @@ public final class SamplerEngine {
 public enum EngineError: Error {
     case unsupportedFormat
     case noInput
+}
+
+/// Sequencer events in memory that never moves while the render thread may read it.
+final class EventTable: @unchecked Sendable {
+    let count: Int
+    let events: UnsafeMutablePointer<SequenceEvent>
+
+    init(_ source: [ScheduledEvent]) {
+        count = source.count
+        events = .allocate(capacity: max(1, source.count))
+        events.initialize(repeating: SequenceEvent(tick: 0, slot: 0, velocity: 0, firstLoop: 0), count: max(1, source.count))
+        for (index, event) in source.enumerated() {
+            events[index] = SequenceEvent(tick: Int32(event.tick), slot: Int32(event.slot), velocity: event.velocity, firstLoop: Int32(event.firstLoop))
+        }
+    }
+
+    deinit {
+        events.deallocate()
+    }
 }

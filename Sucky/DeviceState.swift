@@ -2,7 +2,11 @@ import AudioEngine
 import DesignSystem
 import Model
 import Observation
+import Sequencer
 import SwiftUI
+
+/// On the Mac a system framework also declares `Pattern`; in this app the name always means ours.
+typealias Pattern = Model.Pattern
 
 /// Everything the main surface shows. Views hold no state of their own,
 /// so swapping layouts when the display folds loses nothing.
@@ -22,7 +26,9 @@ final class DeviceState {
     var showsImporter = false
     private(set) var isRecordingSample = false
     var level = 0.8
-    var tone = 1.0
+    var swing = 0.0
+    private(set) var metronomeOn = true
+    private var history = UndoStack<Project>()
     var fader = 0.7
     /// The pad the editor works on: the one touched last.
     private(set) var selectedPadIndex = 0
@@ -70,7 +76,8 @@ final class DeviceState {
             return
         }
         engine.setMasterLevel(level)
-        engine.setTone(tone)
+        engine.setTempo(project.tempo)
+        engine.setMetronome(metronomeOn)
         let rendered = await Self.renderFactoryKit(sampleRate: engine.sampleRate)
         for group in project.groups {
             for pad in group.pads {
@@ -80,6 +87,7 @@ final class DeviceState {
                 engine.configure(slot: SamplerEngine.slot(group: group.id, pad: pad.index), pad: pad)
             }
         }
+        sendPattern()
     }
 
     /// Synthesizes the kit away from the main actor so launch stays responsive.
@@ -97,9 +105,99 @@ final class DeviceState {
         turned(String(localized: "Level"), to: level)
     }
 
-    func toneChanged() {
-        engine.setTone(tone)
-        turned(String(localized: "Tone"), to: tone)
+    // MARK: Sequencer
+
+    var selectedPattern: Pattern {
+        project.pattern(for: selectedGroup) ?? Pattern(group: selectedGroup)
+    }
+
+    /// The sixteenth-note step under the playhead, or nil when stopped or counting in.
+    func playheadStep() -> Int? {
+        guard let tick = engine.playheadTick, tick >= 0 else { return nil }
+        let pattern = selectedPattern
+        return (tick % pattern.lengthInTicks) / Pattern.ticksPerStep
+    }
+
+    /// Tempo mapped onto a knob: 60 to 200 beats per minute.
+    var tempoKnob: Double {
+        get { (project.tempo - 60) / 140 }
+        set {
+            project.tempo = (60 + newValue * 140).rounded()
+            engine.setTempo(project.tempo)
+            say(String(localized: "Tempo"), String(localized: "\(Int(project.tempo)) beats per minute"))
+        }
+    }
+
+    func swingChanged() {
+        sendPattern()
+        turned(String(localized: "Swing"), to: swing)
+    }
+
+    func toggleMetronome() {
+        metronomeOn.toggle()
+        engine.setMetronome(metronomeOn)
+        say(String(localized: "Metronome"), metronomeOn ? String(localized: "On") : String(localized: "Off"))
+    }
+
+    func toggleStep(_ step: Int) {
+        history.record(project)
+        let pad = selectedPadIndex
+        project.editPattern(for: selectedGroup) { $0.toggle(step: step, pad: pad) }
+        sendPattern()
+        let isOn = selectedPattern.hasNote(step: step, pad: pad)
+        say(String(localized: "Step \(step + 1)"), isOn ? String(localized: "On") : String(localized: "Off"))
+    }
+
+    func clearPattern() {
+        history.record(project)
+        project.editPattern(for: selectedGroup) { $0.notes.removeAll() }
+        sendPattern()
+        say(String(localized: "Group \(selectedGroup.label)"), String(localized: "Pattern cleared"))
+    }
+
+    /// Hands the current patterns to the engine. `armedSlot` marks a note the user just played
+    /// by hand, so the sequencer does not play it a second time in the same pass.
+    private func sendPattern(armedSlot: Int? = nil, armedTick: Int = 0) {
+        var compiled = PatternCompiler.compile(project, swing: swing)
+        if let armedSlot {
+            let nextLoop = engine.playheadLoop + 1
+            for index in compiled.events.indices where compiled.events[index].slot == armedSlot && compiled.events[index].tick >= armedTick {
+                compiled.events[index].firstLoop = nextLoop
+                break
+            }
+        }
+        engine.setPattern(compiled.events, lengthInTicks: compiled.lengthInTicks)
+    }
+
+    /// Writes a pad hit into the pattern at the nearest sixteenth.
+    private func recordNote(_ pad: Pad) {
+        guard let tick = engine.playheadTick, tick >= 0 else { return }
+        history.record(project)
+        var pattern = selectedPattern
+        let local = tick % pattern.lengthInTicks
+        let snapped = Quantize.snap(tick: local, length: pattern.lengthInTicks)
+        pattern.add(Note(tick: snapped, pad: pad.index))
+        project.editPattern(for: selectedGroup) { $0 = pattern }
+        let slot = SamplerEngine.slot(group: selectedGroup, pad: pad.index)
+        // A note snapped forward is still ahead of the playhead and would sound twice.
+        sendPattern(armedSlot: snapped > local ? slot : nil, armedTick: tick)
+    }
+
+    /// Reloads every pad and pattern after the project changed wholesale, as undo does.
+    private func syncEngine() {
+        for group in project.groups {
+            for pad in group.pads {
+                let slot = SamplerEngine.slot(group: group.id, pad: pad.index)
+                if let id = pad.sampleID, let buffer = buffers[id] {
+                    engine.load(buffer, slot: slot)
+                    engine.configure(slot: slot, pad: pad)
+                } else {
+                    engine.unload(slot: slot)
+                }
+            }
+        }
+        engine.setTempo(project.tempo)
+        sendPattern()
     }
 
     // MARK: Pads
@@ -119,6 +217,7 @@ final class DeviceState {
             return
         }
         engine.trigger(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index))
+        if isRecording { recordNote(pad) }
         say(String(localized: "Pad \(pad.index + 1)"), name(of: pad) ?? "")
     }
 
@@ -131,7 +230,8 @@ final class DeviceState {
     }
 
     /// Changes the selected pad and pushes its settings to the engine.
-    func editSelectedPad(_ title: String, _ value: String, _ change: (inout Pad) -> Void) {
+    func editSelectedPad(_ title: String, _ value: String, undoable: Bool = false, _ change: (inout Pad) -> Void) {
+        if undoable { history.record(project) }
         guard let groupIndex = project.groups.firstIndex(where: { $0.id == selectedGroup }),
               let padIndex = project.groups[groupIndex].pads.firstIndex(where: { $0.index == selectedPadIndex })
         else { return }
@@ -153,6 +253,7 @@ final class DeviceState {
         guard let groupIndex = project.groups.firstIndex(where: { $0.id == selectedGroup }),
               let padIndex = project.groups[groupIndex].pads.firstIndex(where: { $0.index == index })
         else { return }
+        history.record(project)
         let sample = Sample(name: name, fileName: "\(UUID().uuidString).wav")
         project.samples.append(sample)
         project.groups[groupIndex].pads[padIndex] = Pad(index: index, sampleID: sample.id)
@@ -226,18 +327,35 @@ final class DeviceState {
     }
 
     func togglePlay() {
-        isPlaying.toggle()
-        if !isPlaying { isRecording = false }
-        say(String(localized: "Play"), isPlaying ? String(localized: "Playing") : String(localized: "Stopped"))
+        if isPlaying {
+            engine.stop()
+            isPlaying = false
+            isRecording = false
+            say(String(localized: "Play"), String(localized: "Stopped"))
+        } else {
+            sendPattern()
+            engine.play(fromTick: 0)
+            isPlaying = true
+            say(String(localized: "Play"), String(localized: "Playing"))
+        }
     }
 
     func toggleRecord() {
-        isRecording.toggle()
-        if isRecording { isPlaying = true }
-        say(
-            String(localized: "Record"),
-            isRecording ? String(localized: "Press record and tap pads") : String(localized: "Stopped")
-        )
+        if isRecording {
+            isRecording = false
+            say(String(localized: "Record"), String(localized: "Off. Still playing"))
+            return
+        }
+        isRecording = true
+        if isPlaying {
+            say(String(localized: "Record"), String(localized: "Tap pads to add them"))
+        } else {
+            // Forgiving by default: one bar of count-in, then the loop starts.
+            sendPattern()
+            engine.play(fromTick: -Pattern.ticksPerBar)
+            isPlaying = true
+            say(String(localized: "Record"), String(localized: "Four clicks, then tap pads"))
+        }
     }
 
     func sample() {
@@ -246,7 +364,13 @@ final class DeviceState {
     }
 
     func undo() {
-        say(String(localized: "Undo"), String(localized: "Nothing to undo"))
+        guard let previous = history.undo(current: project) else {
+            say(String(localized: "Undo"), String(localized: "Nothing to undo"))
+            return
+        }
+        project = previous
+        syncEngine()
+        say(String(localized: "Undo"), String(localized: "Done"))
     }
 
     func toggleAmbient() {

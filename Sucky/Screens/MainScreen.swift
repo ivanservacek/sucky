@@ -8,10 +8,12 @@ struct MainScreen: View {
 
     var body: some View {
         @Bindable var state = state
-        DeviceLayout(expandsDisplay: state.showsMore) { showsPanel in
+        DeviceLayout(expandsDisplay: state.showsMore, minimumSurfaceHeight: PlayingSurface.minimumHeight) { showsPanel in
+            GeometryReader { proxy in
             VStack(spacing: Metrics.bodyPadding) {
                 DisplayStrip(state.readout)
-                    .frame(maxHeight: showsPanel ? 120 : .infinity)
+                    // With a panel the strip takes a share of the height, so a short body still fits both.
+                    .frame(maxHeight: showsPanel ? min(120, max(64, proxy.size.height * 0.25)) : .infinity)
                 if showsPanel {
                     if state.showsMore {
                         PadEditorPanel()
@@ -21,6 +23,7 @@ struct MainScreen: View {
                         StepGridPanel()
                     }
                 }
+            }
             }
         } surface: {
             PlayingSurface()
@@ -91,4 +94,8 @@ private struct MainScreenPreview: View {
 #Preview("More, Duo half-folded", traits: .fixedLayout(width: 700, height: 760)) {
     MainScreenPreview(more: true)
         .environment(\.simulatedFold, .horizontal)
+}
+
+#Preview("More, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
+    MainScreenPreview(more: true)
 }

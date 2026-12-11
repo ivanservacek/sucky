@@ -42,3 +42,20 @@ extension Project {
         return samples.first { $0.id == id }
     }
 }
+
+extension Project {
+    public func pattern(for group: GroupID) -> Pattern? {
+        patterns.first { $0.group == group }
+    }
+
+    /// Changes the group's pattern, creating a one-bar pattern first if it has none.
+    public mutating func editPattern(for group: GroupID, _ change: (inout Pattern) -> Void) {
+        if let index = patterns.firstIndex(where: { $0.group == group }) {
+            change(&patterns[index])
+        } else {
+            var pattern = Pattern(group: group)
+            change(&pattern)
+            patterns.append(pattern)
+        }
+    }
+}

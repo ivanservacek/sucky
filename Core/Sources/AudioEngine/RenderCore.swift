@@ -1,5 +1,6 @@
 import AVFAudio
 import Foundation
+import Synchronization
 
 /// The real-time heart of the engine: a fixed pool of sample voices mixed to stereo.
 ///
@@ -16,6 +17,8 @@ final class RenderCore: @unchecked Sendable {
         var fade: Float = 1
         var isReleasing = false
         var age: UInt64 = 0
+        /// Frames to wait inside the current block before sounding, for sample-accurate starts.
+        var delay: Int32 = 0
     }
 
     struct Slot {
@@ -33,6 +36,8 @@ final class RenderCore: @unchecked Sendable {
         var choke: Int32 = 0
     }
 
+    private static let tolerance = 1e-6
+
     let voiceCount: Int
     let slotCount: Int
     let queue: CommandQueue
@@ -45,6 +50,25 @@ final class RenderCore: @unchecked Sendable {
     private var filterCoefficient: Float = 1
     private var filterState: Float = 0
 
+    // Sequencer state, touched only by the render thread.
+    private var events: UnsafePointer<SequenceEvent>?
+    private var eventCount = 0
+    private var cursor = 0
+    private var lengthInTicks = 384
+    private var isPlaying = false
+    /// Position in ticks. Negative while counting in.
+    private var position = 0.0
+    private var ticksPerFrame = 0.0
+    private var loopCount: Int32 = 0
+    private var metronomeOn = false
+    private var lastBeat = Int.min
+    private var clickFramesLeft = 0
+    private var clickPhase: Float = 0
+    private var clickStep: Float = 0
+    /// What the UI reads to draw the playhead and time live recording. `Int.min` means stopped.
+    let playheadTick = Atomic<Int>(Int.min)
+    let playheadLoop = Atomic<Int>(0)
+
     init(configuration: EngineConfiguration, slotCount: Int) {
         voiceCount = configuration.maxVoices
         self.slotCount = slotCount
@@ -52,6 +76,7 @@ final class RenderCore: @unchecked Sendable {
         // Five milliseconds is short enough to feel instant and long enough not to click.
         fadeStep = Float(1 / (0.005 * configuration.sampleRate))
         queue = CommandQueue(capacity: 1024)
+        ticksPerFrame = 120 * 96 / 60 / configuration.sampleRate
         voices = .allocate(capacity: voiceCount)
         voices.initialize(repeating: Voice(), count: voiceCount)
         slots = .allocate(capacity: slotCount)
@@ -75,6 +100,9 @@ final class RenderCore: @unchecked Sendable {
         for frame in 0..<frameCount {
             left[frame] = 0
         }
+        if isPlaying {
+            advanceSequencer(frameCount: frameCount, output: left)
+        }
         for index in 0..<voiceCount where voices[index].isActive {
             mix(voice: &voices[index], frameCount: frameCount, into: left)
         }
@@ -95,7 +123,9 @@ final class RenderCore: @unchecked Sendable {
         }
         let firstFrame = Double(slot.start)
         let lastFrame = Double(slot.end - 1)
-        for frame in 0..<frameCount {
+        let firstOutputFrame = min(frameCount, Int(voice.delay))
+        voice.delay = 0
+        for frame in firstOutputFrame..<frameCount {
             if voice.position >= lastFrame {
                 guard slot.mode == 2 else {
                     voice.isActive = false
@@ -123,23 +153,7 @@ final class RenderCore: @unchecked Sendable {
         switch command.kind {
         case .trigger:
             guard slotIndex >= 0, slotIndex < slotCount, slots[slotIndex].samples != nil else { return }
-            fadeOut(slot: command.slot)
-            let choke = slots[slotIndex].choke
-            if choke > 0 {
-                for index in 0..<voiceCount where voices[index].isActive && slots[Int(voices[index].slot)].choke == choke {
-                    voices[index].isReleasing = true
-                }
-            }
-            let index = freeVoiceIndex()
-            clock &+= 1
-            voices[index] = Voice(
-                isActive: true,
-                slot: command.slot,
-                position: Double(slots[slotIndex].start),
-                rate: slots[slotIndex].rate * slots[slotIndex].pitch,
-                gain: command.value,
-                age: clock
-            )
+            startVoice(slot: command.slot, velocity: command.value, delay: 0)
         case .release:
             // One-shots ignore the finger lifting.
             guard slotIndex >= 0, slotIndex < slotCount, slots[slotIndex].mode != 0 else { return }
@@ -165,11 +179,97 @@ final class RenderCore: @unchecked Sendable {
             // Map 0...1 to a cutoff from 200 Hz to 20 kHz on a musical (exponential) scale.
             let cutoff = 200 * powf(100, min(1, max(0, command.value)))
             filterCoefficient = min(1, 1 - expf(-2 * .pi * cutoff / Float(sampleRate)))
+        case .setPattern:
+            events = command.events
+            eventCount = command.frameCount
+            lengthInTicks = max(1, command.start)
+            // Resume after the playhead so nothing already played fires twice.
+            cursor = 0
+            if let events = command.events {
+                while cursor < eventCount, Double(events[cursor].tick) <= position { cursor += 1 }
+            }
+        case .play:
+            position = Double(command.start)
+            cursor = 0
+            loopCount = 0
+            lastBeat = Int.min
+            isPlaying = true
+        case .stop:
+            isPlaying = false
+            clickFramesLeft = 0
+            playheadTick.store(Int.min, ordering: .relaxed)
+        case .tempo:
+            // 96 ticks per beat.
+            ticksPerFrame = command.rate * 96 / 60 / sampleRate
+        case .metronome:
+            metronomeOn = command.mode != 0
         case .stopAll:
             for index in 0..<voiceCount {
                 voices[index].isReleasing = true
             }
         }
+    }
+
+    private func startVoice(slot: Int32, velocity: Float, delay: Int32) {
+        let slotIndex = Int(slot)
+        guard slotIndex >= 0, slotIndex < slotCount, slots[slotIndex].samples != nil else { return }
+        fadeOut(slot: slot)
+        let choke = slots[slotIndex].choke
+        if choke > 0 {
+            for index in 0..<voiceCount where voices[index].isActive && slots[Int(voices[index].slot)].choke == choke {
+                voices[index].isReleasing = true
+            }
+        }
+        let index = freeVoiceIndex()
+        clock &+= 1
+        voices[index] = Voice(
+            isActive: true,
+            slot: slot,
+            position: Double(slots[slotIndex].start),
+            rate: slots[slotIndex].rate * slots[slotIndex].pitch,
+            gain: velocity,
+            age: clock,
+            delay: delay
+        )
+    }
+
+    /// Walks the playhead through the block, starting voices and metronome clicks on exact frames.
+    private func advanceSequencer(frameCount: Int, output: UnsafeMutablePointer<Float>) {
+        for frame in 0..<frameCount {
+            // The tolerance absorbs rounding from adding a fractional tick every frame.
+            if position >= Double(lengthInTicks) - Self.tolerance {
+                position = max(0, position - Double(lengthInTicks))
+                cursor = 0
+                loopCount &+= 1
+            }
+            let beat = Int(((position + Self.tolerance) / 96).rounded(.down))
+            if beat != lastBeat {
+                lastBeat = beat
+                if metronomeOn || position < 0 {
+                    // The first beat of a bar clicks higher.
+                    let isDownbeat = ((beat % 4) + 4) % 4 == 0
+                    clickStep = 2 * .pi * (isDownbeat ? 1760 : 1175) / Float(sampleRate)
+                    clickPhase = 0
+                    clickFramesLeft = Int(sampleRate * 0.03)
+                }
+            }
+            while cursor < eventCount, let events, Double(events[cursor].tick) <= position + Self.tolerance {
+                let event = events[cursor]
+                cursor += 1
+                if loopCount >= event.firstLoop {
+                    startVoice(slot: event.slot, velocity: event.velocity, delay: Int32(frame))
+                }
+            }
+            if clickFramesLeft > 0 {
+                let envelope = Float(clickFramesLeft) / Float(sampleRate * 0.03)
+                output[frame] += sinf(clickPhase) * envelope * 0.35
+                clickPhase += clickStep
+                clickFramesLeft -= 1
+            }
+            position += ticksPerFrame
+        }
+        playheadTick.store(Int(position.rounded(.down)), ordering: .relaxed)
+        playheadLoop.store(Int(loopCount), ordering: .relaxed)
     }
 
     private func fadeOut(slot: Int32) {

@@ -18,6 +18,11 @@ public final class SampleRecorder {
 
     public func start() throws {
         guard !isRecording else { return }
+        #if os(iOS)
+        // Input becomes part of the session only now, after the user chose to record.
+        // The sampler engine restarts itself when this reconfigures the route.
+        try AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+        #endif
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { throw EngineError.noInput }

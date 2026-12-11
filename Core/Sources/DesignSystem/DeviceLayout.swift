@@ -29,21 +29,26 @@ public struct DeviceLayout<Display: View, Surface: View>: View {
     private let surface: () -> Surface
 
     private let expandsDisplay: Bool
+    private let minimumSurfaceHeight: CGFloat
 
-    /// - Parameter expandsDisplay: Ask for the panel even on a narrow body.
+    /// - Parameters:
+    ///   - expandsDisplay: Ask for the panel even on a narrow body.
+    ///   - minimumSurfaceHeight: Height the playing surface needs to keep every key tappable.
     public init(
         expandsDisplay: Bool = false,
+        minimumSurfaceHeight: CGFloat = 0,
         @ViewBuilder display: @escaping (_ showsPanel: Bool) -> Display,
         @ViewBuilder surface: @escaping () -> Surface
     ) {
         self.expandsDisplay = expandsDisplay
+        self.minimumSurfaceHeight = minimumSurfaceHeight
         self.display = display
         self.surface = surface
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let arrangement = SurfaceArrangement.resolve(size: proxy.size, fold: fold(in: proxy), expandsDisplay: expandsDisplay)
+            let arrangement = SurfaceArrangement.resolve(size: proxy.size, fold: fold(in: proxy), expandsDisplay: expandsDisplay, minimumSurfaceHeight: minimumSurfaceHeight)
             ZStack(alignment: .topLeading) {
                 if let seam = arrangement.seam {
                     Seam(axis: arrangement.axis)

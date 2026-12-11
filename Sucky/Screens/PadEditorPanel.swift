@@ -28,7 +28,8 @@ struct PadEditorPanel: View {
                 DeviceKey("Choke", isLit: pad.chokeGroup != nil) {
                     state.editSelectedPad(
                         String(localized: "Choke"),
-                        pad.chokeGroup == nil ? String(localized: "Cuts other choke pads") : String(localized: "Off")
+                        pad.chokeGroup == nil ? String(localized: "Cuts other choke pads") : String(localized: "Off"),
+                        undoable: true
                     ) { $0.chokeGroup = $0.chokeGroup == nil ? 1 : nil }
                 }
             }
@@ -37,7 +38,7 @@ struct PadEditorPanel: View {
 
     private func modeKey(_ title: LocalizedStringResource, _ mode: PlayMode, _ pad: Pad) -> some View {
         DeviceKey(title, isLit: pad.playMode == mode) {
-            state.editSelectedPad(String(localized: "Play mode"), String(localized: title)) { $0.playMode = mode }
+            state.editSelectedPad(String(localized: "Play mode"), String(localized: title), undoable: true) { $0.playMode = mode }
         }
     }
 
