@@ -3,6 +3,7 @@ import DesignSystem
 import Model
 import Observation
 import Sequencer
+import Storage
 import SwiftUI
 
 /// On the Mac a system framework also declares `Pattern`; in this app the name always means ours.
@@ -39,6 +40,8 @@ final class DeviceState {
     private var buffers: [Sample.ID: SampleBuffer] = [:]
     private var peaks: [Sample.ID: [Float]] = [:]
     private var recordingCount = 0
+    private var savedFiles: Set<String> = []
+    private var pendingSave: Task<Void, Never>?
     private(set) var touchedTitle = String(localized: "Ready")
     private(set) var touchedValue = String(localized: "Tap any pad")
 
@@ -79,15 +82,59 @@ final class DeviceState {
         engine.setTempo(project.tempo)
         engine.setMetronome(metronomeOn)
         let rendered = await Self.renderFactoryKit(sampleRate: engine.sampleRate)
-        for group in project.groups {
-            for pad in group.pads {
-                guard let sample = project.sample(pad.sampleID), let buffer = rendered[sample.fileName] else { continue }
+        var stored: [String: SampleBuffer] = [:]
+        if let saved = await Self.loadSaved() {
+            project = saved.project
+            stored = saved.audio
+            savedFiles = Set(saved.audio.keys)
+            recordingCount = project.samples.count
+        }
+        for sample in project.samples {
+            if let buffer = rendered[sample.fileName] ?? stored[sample.fileName] {
                 install(buffer, for: sample.id)
-                engine.load(buffer, slot: SamplerEngine.slot(group: group.id, pad: pad.index))
-                engine.configure(slot: SamplerEngine.slot(group: group.id, pad: pad.index), pad: pad)
             }
         }
-        sendPattern()
+        syncEngine()
+    }
+
+    // MARK: Saving
+
+    /// The single project the app keeps until documents arrive: it reopens where the user left off.
+    private nonisolated static var packageURL: URL {
+        URL.applicationSupportDirectory.appending(path: "Current.\(ProjectPackageLayout.fileExtension)", directoryHint: .isDirectory)
+    }
+
+    @concurrent
+    private nonisolated static func loadSaved() async -> (project: Project, audio: [String: SampleBuffer])? {
+        guard let loaded = try? ProjectStore.load(from: packageURL) else { return nil }
+        let audio = loaded.audio.mapValues { SampleBuffer(samples: $0.samples, sampleRate: $0.sampleRate) }
+        return (loaded.project, audio)
+    }
+
+    @concurrent
+    private nonisolated static func write(_ project: Project, audio: [String: StoredAudio]) async -> Bool {
+        (try? ProjectStore.save(project, audio: audio, to: packageURL)) != nil
+    }
+
+    /// Saves shortly after the last change, so a burst of edits writes once.
+    func scheduleSave(after delay: Duration = .seconds(1)) {
+        pendingSave?.cancel()
+        pendingSave = Task {
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            await saveNow()
+        }
+    }
+
+    func saveNow() async {
+        var audio: [String: StoredAudio] = [:]
+        for sample in project.samples where !savedFiles.contains(sample.fileName) && !sample.fileName.hasPrefix("factory-") {
+            guard let buffer = buffers[sample.id] else { continue }
+            audio[sample.fileName] = StoredAudio(samples: buffer.copySamples(), sampleRate: buffer.sampleRate)
+        }
+        if await Self.write(project, audio: audio) {
+            savedFiles.formUnion(audio.keys)
+        }
     }
 
     /// Synthesizes the kit away from the main actor so launch stays responsive.
@@ -124,6 +171,7 @@ final class DeviceState {
         set {
             project.tempo = (60 + newValue * 140).rounded()
             engine.setTempo(project.tempo)
+            scheduleSave()
             say(String(localized: "Tempo"), String(localized: "\(Int(project.tempo)) beats per minute"))
         }
     }
@@ -167,6 +215,7 @@ final class DeviceState {
             }
         }
         engine.setPattern(compiled.events, lengthInTicks: compiled.lengthInTicks)
+        scheduleSave()
     }
 
     /// Writes a pad hit into the pattern at the nearest sixteenth.
@@ -238,6 +287,7 @@ final class DeviceState {
         change(&project.groups[groupIndex].pads[padIndex])
         let pad = project.groups[groupIndex].pads[padIndex]
         engine.configure(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index), pad: pad)
+        scheduleSave()
         say(title, value)
     }
 
@@ -262,6 +312,7 @@ final class DeviceState {
         engine.load(buffer, slot: slot)
         engine.configure(slot: slot, pad: project.groups[groupIndex].pads[padIndex])
         engine.trigger(slot: slot)
+        scheduleSave()
     }
 
     private func beginRecording(into pad: Pad) {

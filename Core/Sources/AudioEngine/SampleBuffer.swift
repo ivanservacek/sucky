@@ -16,6 +16,11 @@ public final class SampleBuffer: @unchecked Sendable {
         }
     }
 
+    /// A copy of the audio, for saving to disk.
+    public func copySamples() -> [Float] {
+        Array(UnsafeBufferPointer(start: samples, count: frameCount))
+    }
+
     deinit {
         samples.deallocate()
     }
