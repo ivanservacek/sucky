@@ -1,6 +1,7 @@
 import AudioEngine
 import DesignSystem
 import Model
+import Remote
 import Observation
 import Sequencer
 import Storage
@@ -57,6 +58,8 @@ final class DeviceState {
     private(set) var isSampling = false
     private(set) var recordingPadIndex: Int?
     let engine = SamplerEngine()
+    /// The connection to the watch app, where there is one.
+    var remote: RemoteLink?
     var midi: MidiInput?
     var midiSourceCount = 0
     /// LEARN is lit: the next on-screen knob touched and the next MIDI knob moved get tied together.

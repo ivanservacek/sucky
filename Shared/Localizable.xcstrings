@@ -1542,6 +1542,36 @@
           }
         }
       }
+    },
+    "Open Sucky on iPhone": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvor Sucky na iPhone"
+          }
+        }
+      }
+    },
+    "Slower": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomalšie"
+          }
+        }
+      }
+    },
+    "Faster": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rýchlejšie"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

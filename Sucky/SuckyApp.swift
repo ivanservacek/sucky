@@ -12,6 +12,8 @@ struct SuckyApp: App {
                 .environment(state)
                 .task { await state.startAudio() }
                 .task { await state.startMidi() }
+                .task { await state.startRemote() }
+                .onChange(of: state.remoteStatus) { state.pushRemoteStatus() }
                 .onChange(of: scenePhase) { _, phase in
                     // Leaving the app must never lose the beat.
                     if phase != .active { state.scheduleSave(after: .zero) }
