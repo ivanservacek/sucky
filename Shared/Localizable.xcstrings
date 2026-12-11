@@ -1,0 +1,17 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Ready" : {
+      "comment" : "Status printed on the device body when the app has launched and is idle.",
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pripravené"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,34 @@
+import SwiftUI
+
+/// The colors of one device colorway. Color always means something, never decoration.
+public struct Palette: Sendable, Equatable {
+    public var body: Color
+    public var ink: Color
+    public var key: Color
+    public var outline: Color
+    public var accent: Color
+    public var display: Color
+    public var displayInk: Color
+
+    /// Light warm grey body with one loud orange accent.
+    public static let standard = Palette(
+        body: Color(red: 0.86, green: 0.85, blue: 0.82),
+        ink: Color(red: 0.07, green: 0.07, blue: 0.07),
+        key: Color(red: 0.96, green: 0.95, blue: 0.93),
+        outline: Color(red: 0.55, green: 0.54, blue: 0.52),
+        accent: Color(red: 1.00, green: 0.35, blue: 0.00),
+        display: Color(red: 0.07, green: 0.07, blue: 0.07),
+        displayInk: Color(red: 0.96, green: 0.95, blue: 0.93)
+    )
+
+    /// Black body with a dim amber display, for Dark Ambient mode.
+    public static let darkAmbient = Palette(
+        body: Color(red: 0.05, green: 0.05, blue: 0.05),
+        ink: Color(red: 0.45, green: 0.42, blue: 0.38),
+        key: Color(red: 0.09, green: 0.09, blue: 0.09),
+        outline: Color(red: 0.20, green: 0.19, blue: 0.18),
+        accent: Color(red: 0.80, green: 0.50, blue: 0.10),
+        display: Color(red: 0.03, green: 0.03, blue: 0.02),
+        displayInk: Color(red: 0.70, green: 0.45, blue: 0.10)
+    )
+}

@@ -1,0 +1,42 @@
+import Foundation
+import Testing
+@testable import Model
+
+@Suite struct ProjectTests {
+    @Test func newProjectHasFourGroupsOfTwelveEmptyPads() {
+        let project = Project(name: "Test")
+        #expect(project.groups.map(\.id) == GroupID.allCases)
+        for group in project.groups {
+            #expect(group.pads.count == PadGroup.padCount)
+            let allEmpty = group.pads.allSatisfy(\.isEmpty)
+            #expect(allEmpty)
+            #expect(group.pads.map(\.index) == Array(0..<12))
+        }
+    }
+
+    @Test func projectSurvivesJSONRoundTrip() throws {
+        var project = Project(name: "Round Trip", tempo: 93)
+        let sample = Sample(name: "Kick", fileName: "kick.wav")
+        let pattern = Pattern(group: .b, bars: 4)
+        project.samples = [sample]
+        project.groups[0].pads[3].sampleID = sample.id
+        project.patterns = [pattern]
+        project.scenes = [SongScene(patternIDs: [.b: pattern.id])]
+
+        let data = try JSONEncoder().encode(project)
+        let decoded = try JSONDecoder().decode(Project.self, from: data)
+        #expect(decoded == project)
+    }
+
+    @Test(arguments: [(0, 1), (1, 1), (50, 50), (99, 99), (500, 99)])
+    func patternLengthIsClamped(input: Int, expected: Int) {
+        var pattern = Pattern(group: .a, bars: input)
+        #expect(pattern.bars == expected)
+        pattern.bars = input
+        #expect(pattern.bars == expected)
+    }
+
+    @Test func groupLabelsAreUppercaseLetters() {
+        #expect(GroupID.allCases.map(\.label) == ["A", "B", "C", "D"])
+    }
+}
