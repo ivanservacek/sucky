@@ -241,6 +241,22 @@ import Testing
         #expect(core.playheadLoop.load(ordering: .relaxed) == 2)
     }
 
+    @MainActor
+    @Test func offlineEngineRendersThePatternWithoutHardware() async {
+        let engine = SamplerEngine(offlineSampleRate: 48_000)
+        engine.load(SampleBuffer(samples: [1, 0, 0, 0], sampleRate: 48_000), slot: 0)
+        engine.setTempo(120)
+        engine.setMetronome(false)
+        engine.setPattern([ScheduledEvent(tick: 0, slot: 0, velocity: 1), ScheduledEvent(tick: 96, slot: 0, velocity: 1)], lengthInTicks: 384)
+        engine.play(fromTick: 0)
+        let audio = await engine.renderOffline(frames: 48_000)
+        #expect(audio.left.count == 48_000)
+        // One beat at 120 BPM is 24 000 frames.
+        let hits = audio.left.indices.filter { abs(audio.left[$0]) > 0.3 }
+        #expect(hits == [0, 24_000])
+        #expect(audio.right[24_000] == audio.left[24_000])
+    }
+
     @Test func midiWordsBecomeMessages() {
         #expect(MidiMessage.parse(word: 0x2090_3C64) == .noteOn(note: 60, velocity: 100))
         // A note-on with velocity zero is how many keyboards say note-off.

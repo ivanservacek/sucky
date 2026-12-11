@@ -1413,16 +1413,6 @@
         }
       }
     },
-    "MIDI. Tap again to close": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MIDI. Ťukni znova a zavri"
-          }
-        }
-      }
-    },
     "Follows MIDI knob %lld": {
       "localizations": {
         "sk": {
@@ -1569,6 +1559,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rýchlejšie"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "Record a beat first": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najprv nahraj rytmus"
+          }
+        }
+      }
+    },
+    "Rendering the loop": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počítam slučku"
+          }
+        }
+      }
+    },
+    "Could not write the file": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súbor sa nepodarilo zapísať"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené"
+          }
+        }
+      }
+    },
+    "Cancelled": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrušené"
+          }
+        }
+      }
+    },
+    "MIDI and export. Tap to close": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIDI a export. Ťukni a zavri"
           }
         }
       }

@@ -46,6 +46,10 @@ final class DeviceState {
     /// How far the SHIFT knob has moved the selected track.
     private var trackShift = 0
     var showsImporter = false
+    var showsExporter = false
+    /// The rendered loop waiting in the temporary folder for the user to pick a place for it.
+    var exportURL: URL?
+    var isExporting = false
     private(set) var isRecordingSample = false
     var level = 0.8
     var swing = 0.0
@@ -398,7 +402,9 @@ final class DeviceState {
     }
 
     /// Reloads every pad and pattern after the project changed wholesale, as undo does.
-    private func syncEngine() {
+    /// With `target`, sets up another engine the same way, as export does.
+    func syncEngine(_ target: SamplerEngine? = nil) {
+        let engine = target ?? self.engine
         for group in project.groups {
             for pad in group.pads {
                 let slot = SamplerEngine.slot(group: group.id, pad: pad.index)
@@ -411,9 +417,14 @@ final class DeviceState {
             }
         }
         engine.setTempo(project.tempo)
-        pushMixer()
-        pushAmbient()
-        sendPattern()
+        pushMixer(to: engine)
+        pushAmbient(to: engine)
+        if target == nil {
+            sendPattern()
+        } else {
+            let compiled = PatternCompiler.compile(project, swing: swing)
+            engine.setPattern(compiled.events, lengthInTicks: compiled.lengthInTicks)
+        }
     }
 
     /// Records an undo step for a continuous control once per gesture, not once per movement.
@@ -524,7 +535,8 @@ final class DeviceState {
         say(punchName(kind), String(localized: "Off"))
     }
 
-    private func pushMixer() {
+    private func pushMixer(to target: SamplerEngine? = nil) {
+        let engine = target ?? self.engine
         for (index, group) in project.groups.enumerated() {
             engine.setGroup(index, level: group.level, pitchRatio: group.pitchRatio, filter: group.filter, send: group.send)
         }
@@ -892,7 +904,8 @@ final class DeviceState {
         }
     }
 
-    private func pushAmbient() {
+    private func pushAmbient(to target: SamplerEngine? = nil) {
+        let engine = target ?? self.engine
         let settings = project.ambient
         for index in 0..<AmbientSettings.layerCount {
             let layer = settings.layers[index]
@@ -922,7 +935,7 @@ final class DeviceState {
             say(title, String(localized: "Track. Tap again for MIDI"))
         case .track:
             morePage = .midi
-            say(title, String(localized: "MIDI. Tap again to close"))
+            say(title, String(localized: "MIDI and export. Tap to close"))
         case .midi:
             isLearning = false
             showsMore = false

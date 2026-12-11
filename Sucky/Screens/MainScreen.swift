@@ -36,6 +36,20 @@ struct MainScreen: View {
             }
         } surface: {
             PlayingSurface()
+                // On its own view: two file dialogs on one view cancel each other out.
+                .fileMover(isPresented: $state.showsExporter, file: state.exportURL) { result in
+                    if case .success = result {
+                        state.exportFinished(saved: true)
+                    } else {
+                        state.exportFinished(saved: false)
+                    }
+                }
+                // Closing the dialog without saving reports nothing, so watch for it going away.
+                .onChange(of: state.showsExporter) { _, isShowing in
+                    if !isShowing, state.exportURL != nil {
+                        state.exportFinished(saved: false)
+                    }
+                }
         }
         .environment(\.colorway, state.colorway)
         .focusable()

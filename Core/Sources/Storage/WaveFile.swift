@@ -26,6 +26,32 @@ public enum WaveFile {
         return data
     }
 
+    /// A stereo 16-bit file, the format every player and music app opens.
+    public static func encodeStereo16(left: [Float], right: [Float], sampleRate: Double) -> Data {
+        let frames = min(left.count, right.count)
+        let dataSize = UInt32(frames * 4)
+        var data = Data(capacity: 44 + frames * 4)
+        data.append(contentsOf: Array("RIFF".utf8))
+        data.append(little: 36 + dataSize)
+        data.append(contentsOf: Array("WAVEfmt ".utf8))
+        data.append(little: UInt32(16))
+        data.append(little: UInt16(1)) // integer PCM
+        data.append(little: UInt16(2)) // stereo
+        data.append(little: UInt32(sampleRate))
+        data.append(little: UInt32(sampleRate) * 4)
+        data.append(little: UInt16(4))
+        data.append(little: UInt16(16))
+        data.append(contentsOf: Array("data".utf8))
+        data.append(little: dataSize)
+        var interleaved = [Int16](repeating: 0, count: frames * 2)
+        for frame in 0..<frames {
+            interleaved[frame * 2] = Int16((max(-1, min(1, left[frame])) * 32767).rounded()).littleEndian
+            interleaved[frame * 2 + 1] = Int16((max(-1, min(1, right[frame])) * 32767).rounded()).littleEndian
+        }
+        interleaved.withUnsafeBufferPointer { data.append(Data(buffer: $0)) }
+        return data
+    }
+
     public static func decode(_ data: Data) throws -> (samples: [Float], sampleRate: Double) {
         let bytes = [UInt8](data)
         guard bytes.count >= 44, Array(bytes[0..<4]) == Array("RIFF".utf8), Array(bytes[8..<12]) == Array("WAVE".utf8) else {

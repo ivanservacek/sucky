@@ -20,7 +20,44 @@ public final class SamplerEngine {
     private var frameCounts: [Int: Int] = [:]
     private var tables: [EventTable] = []
 
+    /// Set for an engine that renders to memory instead of the speaker.
+    private var offlineSampleRate: Double?
+
     public init() {}
+
+    /// An engine that never touches the audio hardware. Set it up like the live one,
+    /// then call `renderOffline(frames:)` to get what it would have played.
+    public init(offlineSampleRate: Double) {
+        self.offlineSampleRate = offlineSampleRate
+        var configuration = EngineConfiguration.default
+        configuration.sampleRate = offlineSampleRate
+        core = RenderCore(configuration: configuration, slotCount: Self.slotCount)
+    }
+
+    /// Runs the render code as fast as the processor allows and returns both channels.
+    public func renderOffline(frames: Int) async -> (left: [Float], right: [Float]) {
+        guard let core, frames > 0 else { return ([], []) }
+        return await Self.render(core, frames: frames)
+    }
+
+    @concurrent
+    private nonisolated static func render(_ core: RenderCore, frames: Int) async -> (left: [Float], right: [Float]) {
+        var left = [Float](repeating: 0, count: frames)
+        var right = [Float](repeating: 0, count: frames)
+        left.withUnsafeMutableBufferPointer { leftBuffer in
+            right.withUnsafeMutableBufferPointer { rightBuffer in
+                guard let leftBase = leftBuffer.baseAddress, let rightBase = rightBuffer.baseAddress else { return }
+                var offset = 0
+                // The same block size a device asks for, so timing matches live playback.
+                while offset < frames {
+                    let count = min(512, frames - offset)
+                    core.process(frameCount: count, left: leftBase + offset, right: rightBase + offset)
+                    offset += count
+                }
+            }
+        }
+        return (left, right)
+    }
 
     public static func slot(group: GroupID, pad: Int) -> Int {
         (GroupID.allCases.firstIndex(of: group) ?? 0) * PadGroup.padCount + pad
@@ -28,7 +65,8 @@ public final class SamplerEngine {
 
     /// The sample rate samples should be rendered at; valid after `start()`.
     public var sampleRate: Double {
-        engine.outputNode.outputFormat(forBus: 0).sampleRate
+        if let offlineSampleRate { return offlineSampleRate }
+        return engine.outputNode.outputFormat(forBus: 0).sampleRate
     }
 
     public func start() throws {

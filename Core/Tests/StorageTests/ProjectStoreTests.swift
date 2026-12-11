@@ -34,4 +34,18 @@ import Testing
         // Factory sounds are synthesized, so only the recording has a file.
         #expect(loaded.audio == audio)
     }
+
+    @Test func stereoExportHasAValidHeaderAndClampedSamples() {
+        let data = WaveFile.encodeStereo16(left: [0, 1, 2], right: [0, -1, -2], sampleRate: 48_000)
+        let bytes = [UInt8](data)
+        #expect(bytes.count == 44 + 3 * 4)
+        #expect(Array(bytes[0..<4]) == Array("RIFF".utf8))
+        // Channel count, sample rate and bit depth sit at fixed offsets in the header.
+        #expect(bytes[22] == 2)
+        #expect(UInt32(bytes[24]) | UInt32(bytes[25]) << 8 | UInt32(bytes[26]) << 16 == 48_000)
+        #expect(bytes[34] == 16)
+        // The loudest values clamp to full scale instead of wrapping around.
+        #expect(Array(bytes[48..<52]) == [0xFF, 0x7F, 0x01, 0x80])
+        #expect(Array(bytes[52..<56]) == [0xFF, 0x7F, 0x01, 0x80])
+    }
 }
