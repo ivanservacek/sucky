@@ -211,16 +211,6 @@
         }
       }
     },
-    "Hold a pad to freeze it into a layer": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podrž pad a zmraz ho do vrstvy"
-          }
-        }
-      }
-    },
     "Hold a pad to record into it": {
       "localizations": {
         "sk": {
@@ -278,26 +268,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Klávesy"
-          }
-        }
-      }
-    },
-    "Layers": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vrstvy"
-          }
-        }
-      }
-    },
-    "Layers, empty. Hold a pad to freeze it into a layer": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vrstvy, prázdne. Podrž pad a zmraz ho do vrstvy"
           }
         }
       }
@@ -969,6 +939,276 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota"
+          }
+        }
+      }
+    },
+    "Record a sound first": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najprv nahraj zvuk"
+          }
+        }
+      }
+    },
+    "Layer %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrstva %lld"
+          }
+        }
+      }
+    },
+    "Tap a pad. Again to empty": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťukni na pad. Znova vyprázdni"
+          }
+        }
+      }
+    },
+    "Minor": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mol"
+          }
+        }
+      }
+    },
+    "Major": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dur"
+          }
+        }
+      }
+    },
+    "Pentatonic": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentatonika"
+          }
+        }
+      }
+    },
+    "Scale": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stupnica"
+          }
+        }
+      }
+    },
+    "Sleep": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spánok"
+          }
+        }
+      }
+    },
+    "Off. Plays forever": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuté. Hrá donekonečna"
+          }
+        }
+      }
+    },
+    "Fades out in %lld minutes": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stíchne o %lld minút"
+          }
+        }
+      }
+    },
+    "Good night": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobrú noc"
+          }
+        }
+      }
+    },
+    "Resample": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resample"
+          }
+        }
+      }
+    },
+    "Recording ten seconds": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahráva desať sekúnd"
+          }
+        }
+      }
+    },
+    "Nothing was recorded": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nič sa nenahralo"
+          }
+        }
+      }
+    },
+    "Drone %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dron %lld"
+          }
+        }
+      }
+    },
+    "Resampled": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resamplované"
+          }
+        }
+      }
+    },
+    "Drift": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drift"
+          }
+        }
+      }
+    },
+    "Grain": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrno"
+          }
+        }
+      }
+    },
+    "Density": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hustota"
+          }
+        }
+      }
+    },
+    "Spray": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozptyl"
+          }
+        }
+      }
+    },
+    "Shimmer": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trblet"
+          }
+        }
+      }
+    },
+    "Sub": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sub"
+          }
+        }
+      }
+    },
+    "Space": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priestor"
+          }
+        }
+      }
+    },
+    "Reverse": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opačne"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "Forever": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stále"
+          }
+        }
+      }
+    },
+    "Layer": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrstva"
           }
         }
       }

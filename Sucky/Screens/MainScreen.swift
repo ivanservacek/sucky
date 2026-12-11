@@ -8,7 +8,7 @@ struct MainScreen: View {
 
     var body: some View {
         @Bindable var state = state
-        DeviceLayout(expandsDisplay: state.showsMore, minimumSurfaceHeight: PlayingSurface.minimumHeight) { showsPanel in
+        DeviceLayout(expandsDisplay: state.showsMore || state.isAmbient, minimumSurfaceHeight: PlayingSurface.minimumHeight) { showsPanel in
             GeometryReader { proxy in
             VStack(spacing: Metrics.bodyPadding) {
                 DisplayStrip(state.readout)
@@ -38,17 +38,19 @@ struct MainScreen: View {
 }
 
 private struct MainScreenPreview: View {
-    @State private var state = DeviceState()
-    var ambient = false
-    var more = false
+    @State private var state: DeviceState
+
+    /// The state is prepared before the first frame, so snapshots never catch a transition.
+    init(ambient: Bool = false, more: Bool = false) {
+        let state = DeviceState()
+        if ambient { state.colorway = .darkAmbient }
+        if more { state.toggleMore() }
+        _state = State(initialValue: state)
+    }
 
     var body: some View {
         MainScreen()
             .environment(state)
-            .onAppear {
-                if ambient { state.colorway = .darkAmbient }
-                if more { state.toggleMore() }
-            }
     }
 }
 

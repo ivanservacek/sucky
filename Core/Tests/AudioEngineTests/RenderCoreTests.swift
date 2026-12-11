@@ -5,6 +5,74 @@ import Testing
 @testable import AudioEngine
 
 @Suite struct RenderCoreTests {
+    private func renderStereo(_ core: RenderCore, frames: Int) -> (left: [Float], right: [Float]) {
+        var left = [Float](repeating: 0, count: frames)
+        var right = [Float](repeating: 0, count: frames)
+        left.withUnsafeMutableBufferPointer { l in
+            right.withUnsafeMutableBufferPointer { r in
+                if let lp = l.baseAddress, let rp = r.baseAddress {
+                    core.process(frameCount: frames, left: lp, right: rp)
+                }
+            }
+        }
+        return (left, right)
+    }
+
+    /// A second of a decaying tone: something with pitch for the grains to chew on.
+    private func tone() -> SampleBuffer {
+        SampleBuffer(samples: (0..<48_000).map { sinf(Float($0) * 0.03) * 0.8 }, sampleRate: 48_000)
+    }
+
+    @Test func ambientIsSilentUntilSwitchedOnThenMakesWideFiniteSound() {
+        let core = makeCore(with: tone())
+        core.queue.push(EngineCommand(kind: .ambientLayer, slot: 0, value: 1, rate: 1, start: 0))
+        let before = renderStereo(core, frames: 4800)
+        let silentBefore = before.left.allSatisfy { $0 == 0 }
+        #expect(silentBefore)
+
+        core.queue.push(EngineCommand(kind: .ambientMaster, value: 1, rate: 0.1))
+        _ = renderStereo(core, frames: 96_000)
+        let playing = renderStereo(core, frames: 48_000)
+        let peak = playing.left.map { abs($0) }.max() ?? 0
+        let inRange = (playing.left + playing.right).allSatisfy { $0.isFinite && abs($0) <= 1 }
+        let difference = zip(playing.left, playing.right).reduce(Float(0)) { $0 + abs($1.0 - $1.1) }
+        #expect(peak > 0.02)
+        #expect(inRange)
+        // Left and right differ: the cloud is spread across the stereo field.
+        #expect(difference > 1)
+    }
+
+    @Test func ambientFadesOutCompletely() {
+        let core = makeCore(with: tone())
+        core.queue.push(EngineCommand(kind: .ambientLayer, slot: 0, value: 1, rate: 1, start: 0))
+        core.queue.push(EngineCommand(kind: .ambientMaster, value: 1, rate: 0.1))
+        _ = renderStereo(core, frames: 48_000)
+        core.queue.push(EngineCommand(kind: .ambientMaster, value: 0, rate: 0.5))
+        _ = renderStereo(core, frames: 48_000)
+        let after = renderStereo(core, frames: 4800)
+        let silent = after.left.allSatisfy { $0 == 0 } && after.right.allSatisfy { $0 == 0 }
+        #expect(silent)
+    }
+
+    @Test func ambientLayerOnAnEmptyPadStaysSilent() {
+        let core = makeCore(with: tone())
+        core.queue.push(EngineCommand(kind: .ambientLayer, slot: 0, value: 1, rate: 1, start: 7))
+        core.queue.push(EngineCommand(kind: .ambientMaster, value: 1, rate: 0.1))
+        let output = renderStereo(core, frames: 48_000)
+        let silent = output.left.allSatisfy { $0 == 0 }
+        #expect(silent)
+    }
+
+    @Test func captureRecordsExactlyWhatWasPlayed() {
+        let core = makeCore(with: dc(0.5))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        core.queue.push(EngineCommand(kind: .capture, frameCount: 3000))
+        let output = render(core, frames: 4096)
+        #expect(core.capturedFrames.load(ordering: .relaxed) == 3000)
+        let captured = Array(UnsafeBufferPointer(start: core.captureBuffer, count: 3000))
+        #expect(captured == Array(output[0..<3000]))
+    }
+
     private func render(_ core: RenderCore, frames: Int) -> [Float] {
         var left = [Float](repeating: 0, count: frames)
         var right = [Float](repeating: 0, count: frames)

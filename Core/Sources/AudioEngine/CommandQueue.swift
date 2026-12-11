@@ -6,6 +6,7 @@ struct EngineCommand: BitwiseCopyable {
         case trigger, release, loadSlot, configureSlot, masterLevel, tone, stopAll
         case setPattern, play, stop, tempo, metronome
         case group, sendEffect, punch, ducking, compressor
+        case ambientLayer, ambientGrains, ambientTone, ambientMaster, ambientRatio, capture
     }
 
     var kind: Kind

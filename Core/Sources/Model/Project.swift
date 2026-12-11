@@ -21,6 +21,7 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
     /// Group A turns the other groups down while it plays.
     public var ducking: Bool
     public var compressor: Bool
+    public var ambient: AmbientSettings
 
     /// Projects saved before effects existed open with the defaults.
     public init(from decoder: any Decoder) throws {
@@ -35,7 +36,8 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
             scenes: try container.decode([SongScene].self, forKey: .scenes),
             sendEffect: try container.decodeIfPresent(SendEffectKind.self, forKey: .sendEffect) ?? .delay,
             ducking: try container.decodeIfPresent(Bool.self, forKey: .ducking) ?? false,
-            compressor: try container.decodeIfPresent(Bool.self, forKey: .compressor) ?? true
+            compressor: try container.decodeIfPresent(Bool.self, forKey: .compressor) ?? true,
+            ambient: try container.decodeIfPresent(AmbientSettings.self, forKey: .ambient) ?? AmbientSettings()
         )
     }
 
@@ -49,7 +51,8 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
         scenes: [SongScene] = [],
         sendEffect: SendEffectKind = .delay,
         ducking: Bool = false,
-        compressor: Bool = true
+        compressor: Bool = true,
+        ambient: AmbientSettings = AmbientSettings()
     ) {
         self.id = id
         self.name = name
@@ -61,6 +64,7 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
         self.sendEffect = sendEffect
         self.ducking = ducking
         self.compressor = compressor
+        self.ambient = ambient
     }
 
     public func group(_ id: GroupID) -> PadGroup? {

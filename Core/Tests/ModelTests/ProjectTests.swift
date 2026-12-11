@@ -78,3 +78,23 @@ import Testing
         #expect(project.groups.first?.faderTarget == .level)
     }
 }
+
+@Suite struct AmbientSettingsTests {
+    @Test func knobsMapToMusicalRanges() {
+        var settings = AmbientSettings()
+        settings.grain = 0
+        settings.density = 1
+        #expect(abs(settings.grainSeconds - 0.05) < 0.0001)
+        #expect(abs(settings.grainsPerSecond - 40) < 0.0001)
+        #expect(AmbientSettings.pitchRatio(forLayer: 1) == 0.5)
+        #expect(AmbientScale.minor.ratios.first == 1)
+        #expect(settings.isEmpty)
+    }
+
+    @Test func settingsSurviveEncodingWithEmptyLayers() throws {
+        var settings = AmbientSettings()
+        settings.layers[2] = AmbientLayer(group: .b, pad: 5)
+        let decoded = try JSONDecoder().decode(AmbientSettings.self, from: JSONEncoder().encode(settings))
+        #expect(decoded == settings)
+    }
+}

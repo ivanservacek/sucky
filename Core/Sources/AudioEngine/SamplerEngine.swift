@@ -136,6 +136,56 @@ public final class SamplerEngine {
         send(EngineCommand(kind: .tone, value: Float(tone)))
     }
 
+    // MARK: Dark Ambient
+
+    /// Freezes a slot's sample into one of the four drone layers. A nil slot empties the layer.
+    public func setAmbientLayer(_ layer: Int, slot: Int?, gain: Double, pitchRatio: Double) {
+        send(EngineCommand(kind: .ambientLayer, slot: Int32(layer), value: Float(gain), rate: pitchRatio, start: slot ?? -1))
+    }
+
+    /// - Parameters:
+    ///   - size: Grain length in seconds.
+    ///   - density: Grains per second in each layer.
+    public func setAmbientGrains(size: Double, density: Double, spray: Double, reverse: Double) {
+        send(EngineCommand(kind: .ambientGrains, value: Float(size), value2: Float(density), value3: Float(spray), rate: reverse))
+    }
+
+    public func setAmbientTone(drift: Double, shimmer: Double, sub: Double, space: Double) {
+        send(EngineCommand(kind: .ambientTone, value: Float(drift), value2: Float(shimmer), value3: Float(sub), rate: space))
+    }
+
+    /// Fades the whole ambient mode in or out.
+    public func setAmbientMaster(_ gain: Double, fadeSeconds: Double) {
+        send(EngineCommand(kind: .ambientMaster, value: Float(gain), rate: fadeSeconds))
+    }
+
+    /// The pitch ratios grains may jump to: the notes of the locked scale.
+    public func setAmbientScale(_ ratios: [Double]) {
+        let limited = Array(ratios.prefix(AmbientEngine.maximumRatios))
+        for (index, ratio) in limited.enumerated() {
+            send(EngineCommand(kind: .ambientRatio, slot: Int32(index), rate: ratio, mode: UInt8(limited.count)))
+        }
+    }
+
+    // MARK: Resampling
+
+    /// Records the engine's own output for `seconds`, to be collected with `takeCapture()`.
+    public func startCapture(seconds: Double) {
+        let frames = Int(min(seconds, RenderCore.maximumCaptureSeconds) * sampleRate)
+        send(EngineCommand(kind: .capture, frameCount: frames))
+    }
+
+    /// The finished capture, once. Nil while it is still recording.
+    public func takeCapture() -> SampleBuffer? {
+        guard let core else { return nil }
+        let frames = core.capturedFrames.load(ordering: .acquiring)
+        guard frames > 0 else { return nil }
+        // The render thread stopped writing before it published the count.
+        let samples = Array(UnsafeBufferPointer(start: core.captureBuffer, count: frames))
+        core.capturedFrames.store(0, ordering: .releasing)
+        return SampleBuffer(samples: samples, sampleRate: sampleRate)
+    }
+
     // MARK: Sequencer
 
     /// Replaces what the sequencer plays. Safe while playing.

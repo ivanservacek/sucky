@@ -79,6 +79,8 @@
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "ENABLE_RESOURCE_ACCESS_AUDIO_INPUT": "YES",
+        "INFOPLIST_KEY_UIBackgroundModes[sdk=iphoneos*]": "audio",
+        "INFOPLIST_KEY_UIBackgroundModes[sdk=iphonesimulator*]": "audio",
         "INFOPLIST_KEY_NSMicrophoneUsageDescription": "Sucky records sounds from the microphone onto pads.",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",

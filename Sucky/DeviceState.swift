@@ -49,6 +49,13 @@ final class DeviceState {
     private var savedFiles: Set<String> = []
     private var pendingSave: Task<Void, Never>?
     private var lastContinuousEdit: (key: String, time: Date)?
+    /// The layer waiting for a pad to be frozen into it.
+    private(set) var armedLayer: Int?
+    /// Minutes until ambient fades out, or nil when no sleep timer is set.
+    private(set) var sleepMinutes: Int?
+    private(set) var isResampling = false
+    private var isAsleep = false
+    private var sleepTask: Task<Void, Never>?
     private(set) var touchedTitle = String(localized: "Ready")
     private(set) var touchedValue = String(localized: "Tap any pad")
 
@@ -255,6 +262,7 @@ final class DeviceState {
         }
         engine.setTempo(project.tempo)
         pushMixer()
+        pushAmbient()
         sendPattern()
     }
 
@@ -386,6 +394,10 @@ final class DeviceState {
 
     func press(_ pad: Pad) {
         selectedPadIndex = pad.index
+        if let layer = armedLayer, !pad.isEmpty {
+            freeze(pad, intoLayer: layer)
+            return
+        }
         if pad.isEmpty || isSampling {
             beginRecording(into: pad)
             return
@@ -439,7 +451,7 @@ final class DeviceState {
     }
 
     /// Puts new audio on a pad, replacing whatever was there.
-    private func assign(_ buffer: SampleBuffer, named name: String, toPad index: Int) {
+    private func assign(_ buffer: SampleBuffer, named name: String, toPad index: Int, audition: Bool = true) {
         guard let groupIndex = project.groups.firstIndex(where: { $0.id == selectedGroup }),
               let padIndex = project.groups[groupIndex].pads.firstIndex(where: { $0.index == index })
         else { return }
@@ -451,7 +463,9 @@ final class DeviceState {
         let slot = SamplerEngine.slot(group: selectedGroup, pad: index)
         engine.load(buffer, slot: slot)
         engine.configure(slot: slot, pad: project.groups[groupIndex].pads[padIndex])
-        engine.trigger(slot: slot)
+        if audition { engine.trigger(slot: slot) }
+        // A layer frozen from this pad must follow it to the new sound.
+        pushAmbient()
         scheduleSave()
     }
 
@@ -564,9 +578,174 @@ final class DeviceState {
         say(String(localized: "Undo"), String(localized: "Done"))
     }
 
+    // MARK: Dark Ambient
+
+    /// One key in, one key out. It works on whatever is loaded, with no setup.
     func toggleAmbient() {
-        colorway = isAmbient ? .standard : .darkAmbient
-        say(String(localized: "Ambient"), isAmbient ? String(localized: "On") : String(localized: "Off"))
+        if isAmbient && isAsleep {
+            // The sleep timer faded the sound out; the same key brings it back.
+            isAsleep = false
+            engine.setAmbientMaster(1, fadeSeconds: 3)
+            say(String(localized: "Ambient"), String(localized: "On"))
+            return
+        }
+        if isAmbient {
+            colorway = .standard
+            armedLayer = nil
+            cancelSleep()
+            engine.setAmbientMaster(0, fadeSeconds: 2)
+            say(String(localized: "Ambient"), String(localized: "Off"))
+        } else {
+            colorway = .darkAmbient
+            isAsleep = false
+            if project.ambient.isEmpty { fillLayersAutomatically() }
+            pushAmbient()
+            engine.setAmbientMaster(1, fadeSeconds: 3)
+            say(String(localized: "Ambient"), project.ambient.isEmpty ? String(localized: "Record a sound first") : String(localized: "On"))
+        }
+    }
+
+    /// Takes the longest sounds of the selected group: more material makes a richer drone.
+    private func fillLayersAutomatically() {
+        let candidates = pads
+            .filter { !$0.isEmpty }
+            .sorted { length(of: $0) > length(of: $1) }
+            .prefix(AmbientSettings.layerCount)
+        for (index, pad) in candidates.enumerated() {
+            project.ambient.layers[index] = AmbientLayer(group: selectedGroup, pad: pad.index)
+        }
+        scheduleSave()
+    }
+
+    private func length(of pad: Pad) -> Int {
+        pad.sampleID.flatMap { buffers[$0]?.frameCount } ?? 0
+    }
+
+    func layerName(_ index: Int) -> String? {
+        guard let layer = project.ambient.layers[index],
+              let pad = project.group(layer.group)?.pads.first(where: { $0.index == layer.pad })
+        else { return nil }
+        return name(of: pad)
+    }
+
+    /// First tap arms the layer for a pad; a second tap empties it.
+    func tapLayer(_ index: Int) {
+        if armedLayer == index {
+            history.record(project)
+            project.ambient.layers[index] = nil
+            armedLayer = nil
+            pushAmbient()
+            scheduleSave()
+            say(String(localized: "Layer \(index + 1)"), String(localized: "Empty"))
+        } else {
+            armedLayer = index
+            say(String(localized: "Layer \(index + 1)"), String(localized: "Tap a pad. Again to empty"))
+        }
+    }
+
+    private func freeze(_ pad: Pad, intoLayer index: Int) {
+        history.record(project)
+        project.ambient.layers[index] = AmbientLayer(group: selectedGroup, pad: pad.index)
+        armedLayer = nil
+        pushAmbient()
+        scheduleSave()
+        say(String(localized: "Layer \(index + 1)"), name(of: pad) ?? "")
+    }
+
+    /// Changes one ambient knob and tells the display in plain words.
+    func setAmbient(_ keyPath: WritableKeyPath<AmbientSettings, Double>, to value: Double, title: String) {
+        checkpoint(continuous: title)
+        project.ambient[keyPath: keyPath] = value
+        pushAmbient()
+        scheduleSave()
+        turned(title, to: value)
+    }
+
+    func scaleName(_ scale: AmbientScale) -> String {
+        switch scale {
+        case .minor: String(localized: "Minor")
+        case .major: String(localized: "Major")
+        case .pentatonic: String(localized: "Pentatonic")
+        }
+    }
+
+    func cycleScale() {
+        history.record(project)
+        let all = AmbientScale.allCases
+        project.ambient.scale = all[((all.firstIndex(of: project.ambient.scale) ?? 0) + 1) % all.count]
+        pushAmbient()
+        scheduleSave()
+        say(String(localized: "Scale"), scaleName(project.ambient.scale))
+    }
+
+    /// Off, then 15, 30 and 60 minutes.
+    func cycleSleep() {
+        let next: Int? = switch sleepMinutes {
+        case nil: 15
+        case 15: 30
+        case 30: 60
+        default: nil
+        }
+        cancelSleep()
+        sleepMinutes = next
+        guard let next else {
+            say(String(localized: "Sleep"), String(localized: "Off. Plays forever"))
+            return
+        }
+        say(String(localized: "Sleep"), String(localized: "Fades out in \(next) minutes"))
+        sleepTask = Task {
+            try? await Task.sleep(for: .seconds(next * 60))
+            guard !Task.isCancelled else { return }
+            engine.setAmbientMaster(0, fadeSeconds: 30)
+            if isPlaying { togglePlay() }
+            isAsleep = true
+            sleepMinutes = nil
+            say(String(localized: "Sleep"), String(localized: "Good night"))
+        }
+    }
+
+    private func cancelSleep() {
+        sleepTask?.cancel()
+        sleepTask = nil
+        sleepMinutes = nil
+    }
+
+    /// Records ten seconds of the device's own output onto a free pad.
+    func resample() {
+        guard !isResampling else { return }
+        isResampling = true
+        engine.startCapture(seconds: 10)
+        say(String(localized: "Resample"), String(localized: "Recording ten seconds"))
+        Task {
+            var buffer: SampleBuffer?
+            for _ in 0..<80 where buffer == nil {
+                try? await Task.sleep(for: .milliseconds(250))
+                buffer = engine.takeCapture()
+            }
+            isResampling = false
+            guard let buffer else {
+                say(String(localized: "Resample"), String(localized: "Nothing was recorded"))
+                return
+            }
+            let target = pads.first { $0.isEmpty }?.index ?? selectedPadIndex
+            selectedPadIndex = target
+            recordingCount += 1
+            assign(buffer, named: String(localized: "Drone \(recordingCount)"), toPad: target, audition: false)
+            say(String(localized: "Pad \(target + 1)"), String(localized: "Resampled"))
+        }
+    }
+
+    private func pushAmbient() {
+        let settings = project.ambient
+        for index in 0..<AmbientSettings.layerCount {
+            let layer = settings.layers[index]
+            let pad = layer.flatMap { layer in project.group(layer.group)?.pads.first { $0.index == layer.pad } }
+            let slot = layer.flatMap { layer in pad?.isEmpty == false ? SamplerEngine.slot(group: layer.group, pad: layer.pad) : nil }
+            engine.setAmbientLayer(index, slot: slot, gain: slot == nil ? 0 : 1, pitchRatio: AmbientSettings.pitchRatio(forLayer: index))
+        }
+        engine.setAmbientGrains(size: settings.grainSeconds, density: settings.grainsPerSecond, spray: settings.spray, reverse: settings.reverse)
+        engine.setAmbientTone(drift: settings.drift, shimmer: settings.shimmer, sub: settings.sub, space: settings.space)
+        engine.setAmbientScale(settings.scale.ratios)
     }
 
     func toggleMore() {

@@ -68,6 +68,15 @@ final class RenderCore: @unchecked Sendable {
     private var punch: PunchEffect
     private var compressor: Compressor
     private var compressorOn = false
+    private var ambient: AmbientEngine
+    /// Room for resampling the output back onto a pad.
+    static let maximumCaptureSeconds = 20.0
+    let captureBuffer: UnsafeMutablePointer<Float>
+    private let captureCapacity: Int
+    private var captureTarget = 0
+    private var captureCount = 0
+    /// Frames of a finished capture waiting to be collected; zero when there is none.
+    let capturedFrames = Atomic<Int>(0)
     private var duckingOn = false
     private var duckEnvelope: Float = 0
     private let duckAttack: Float
@@ -111,6 +120,10 @@ final class RenderCore: @unchecked Sendable {
         sendEffect = SendEffect(sampleRate: configuration.sampleRate)
         punch = PunchEffect(sampleRate: configuration.sampleRate)
         compressor = Compressor(sampleRate: configuration.sampleRate)
+        ambient = AmbientEngine(sampleRate: configuration.sampleRate)
+        captureCapacity = Int(Self.maximumCaptureSeconds * configuration.sampleRate)
+        captureBuffer = .allocate(capacity: captureCapacity)
+        captureBuffer.initialize(repeating: 0, count: captureCapacity)
         duckAttack = 1 - expf(-1 / Float(0.003 * configuration.sampleRate))
         duckRelease = 1 - expf(-1 / Float(0.15 * configuration.sampleRate))
         updateEchoTime()
@@ -123,6 +136,8 @@ final class RenderCore: @unchecked Sendable {
         groupBuses.deallocate()
         sendEffect.free()
         punch.free()
+        ambient.free()
+        captureBuffer.deallocate()
     }
 
     /// Echoes repeat every dotted eighth note.
@@ -190,6 +205,23 @@ final class RenderCore: @unchecked Sendable {
             output = tanhf(output)
             left[frame] = output
             right[frame] = output
+        }
+        if ambient.isAudible {
+            ambient.render(frameCount: frameCount, left: left, right: right)
+            for frame in 0..<frameCount {
+                left[frame] = min(1, max(-1, left[frame]))
+                right[frame] = min(1, max(-1, right[frame]))
+            }
+        }
+        if captureTarget > 0 {
+            for frame in 0..<frameCount where captureCount < captureTarget {
+                captureBuffer[captureCount] = (left[frame] + right[frame]) / 2
+                captureCount += 1
+            }
+            if captureCount >= captureTarget {
+                capturedFrames.store(captureCount, ordering: .releasing)
+                captureTarget = 0
+            }
         }
     }
 
@@ -300,6 +332,30 @@ final class RenderCore: @unchecked Sendable {
             // Stutter repeats a sixteenth note, loop repeat a whole beat.
             let ticks: Double = kind == .loopRepeat ? 96 : 24
             punch.engage(kind, loopFrames: Int(ticks / ticksPerFrame))
+        case .ambientLayer:
+            let source = command.start
+            if source >= 0, source < slotCount, slots[source].samples != nil {
+                ambient.setLayer(slotIndex, samples: slots[source].samples, frameCount: slots[source].frameCount, rate: slots[source].rate, pitch: command.rate, gain: command.value)
+            } else {
+                ambient.setLayer(slotIndex, samples: nil, frameCount: 0, rate: 1, pitch: 1, gain: 0)
+            }
+        case .ambientGrains:
+            ambient.grainSeconds = command.value
+            ambient.density = command.value2
+            ambient.spray = command.value3
+            ambient.reverseProbability = Float(command.rate)
+        case .ambientTone:
+            ambient.drift = command.value
+            ambient.shimmer = command.value2
+            ambient.sub = command.value3
+            ambient.space = Float(command.rate)
+        case .ambientMaster:
+            ambient.setMaster(command.value, seconds: Float(command.rate))
+        case .ambientRatio:
+            ambient.setRatio(slotIndex, ratio: command.rate, count: Int(command.mode))
+        case .capture:
+            captureCount = 0
+            captureTarget = min(captureCapacity, max(0, command.frameCount))
         case .ducking:
             duckingOn = command.mode != 0
         case .compressor:
