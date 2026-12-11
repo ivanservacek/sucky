@@ -16,7 +16,11 @@ struct MainScreen: View {
                     .frame(maxHeight: showsPanel ? min(120, max(64, proxy.size.height * 0.25)) : .infinity)
                 if showsPanel {
                     if state.showsMore {
-                        PadEditorPanel()
+                        switch state.morePage {
+                        case .sound: PadEditorPanel()
+                        case .steps: StepKeysPanel()
+                        case .track: TrackToolsPanel()
+                        }
                     } else if state.isAmbient {
                         AmbientLayersPanel()
                     } else {
@@ -41,10 +45,14 @@ private struct MainScreenPreview: View {
     @State private var state: DeviceState
 
     /// The state is prepared before the first frame, so snapshots never catch a transition.
-    init(ambient: Bool = false, more: Bool = false) {
+    init(ambient: Bool = false, more: Int = 0) {
         let state = DeviceState()
         if ambient { state.colorway = .darkAmbient }
-        if more { state.toggleMore() }
+        // Each press of MORE moves one page on: sound, steps, track.
+        for _ in 0..<more { state.toggleMore() }
+        if more > 1 {
+            for step in [0, 4, 6, 12] { state.toggleStep(step) }
+        }
         _state = State(initialValue: state)
     }
 
@@ -90,14 +98,27 @@ private struct MainScreenPreview: View {
 }
 
 #Preview("More, iPhone", traits: .fixedLayout(width: 393, height: 760)) {
-    MainScreenPreview(more: true)
+    MainScreenPreview(more: 1)
 }
 
 #Preview("More, Duo half-folded", traits: .fixedLayout(width: 700, height: 760)) {
-    MainScreenPreview(more: true)
+    MainScreenPreview(more: 1)
         .environment(\.simulatedFold, .horizontal)
 }
 
 #Preview("More, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
-    MainScreenPreview(more: true)
+    MainScreenPreview(more: 1)
+}
+
+#Preview("Steps, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
+    MainScreenPreview(more: 2)
+}
+
+#Preview("Track, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
+    MainScreenPreview(more: 3)
+}
+
+#Preview("Track, Duo half-folded", traits: .fixedLayout(width: 700, height: 760)) {
+    MainScreenPreview(more: 3)
+        .environment(\.simulatedFold, .horizontal)
 }

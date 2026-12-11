@@ -27,35 +27,89 @@ public struct ScheduledEvent: Sendable, Hashable {
     public var velocity: Float
     /// The event stays silent until the loop counter reaches this value.
     public var firstLoop: Int
+    /// Chance from 0 to 1 that the event plays on a given pass.
+    public var chance: Float
+    /// Playback speed multiplier from a pitch lock.
+    public var pitch: Float
+    /// A repeat within a step: it plays only when the hit before it on the same slot did.
+    public var followsPrevious: Bool
 
-    public init(tick: Int, slot: Int, velocity: Float, firstLoop: Int = 0) {
+    public init(tick: Int, slot: Int, velocity: Float, firstLoop: Int = 0, chance: Float = 1, pitch: Float = 1, followsPrevious: Bool = false) {
         self.tick = tick
         self.slot = slot
         self.velocity = velocity
         self.firstLoop = firstLoop
+        self.chance = chance
+        self.pitch = pitch
+        self.followsPrevious = followsPrevious
+    }
+}
+
+/// Spreads hits as evenly as possible over a number of steps.
+public enum Euclid {
+    public static func pattern(hits: Int, steps: Int, rotation: Int = 0) -> [Bool] {
+        guard steps > 0 else { return [] }
+        let count = min(max(0, hits), steps)
+        return (0..<steps).map { step in
+            let index = (((step - rotation) % steps) + steps) % steps
+            return (index * count) % steps < count
+        }
     }
 }
 
 /// Flattens the patterns of all groups into one sorted list of triggers.
 public enum PatternCompiler {
-    /// Shorter patterns repeat until the longest one ends.
+    /// Tracks of different lengths only line up again after a long time; the loop is cut here.
+    public static let maximumBars = 64
+
+    /// Every track repeats until all of them line up again, or until `maximumBars`.
     public static func compile(_ project: Project, swing: Double) -> (events: [ScheduledEvent], lengthInTicks: Int) {
-        let length = project.patterns.map(\.lengthInTicks).max() ?? Pattern.ticksPerBar
+        let limit = maximumBars * Pattern.ticksPerBar
+        var length = Pattern.ticksPerBar
+        for pattern in project.patterns {
+            length = commonMultiple(length, pattern.lengthInTicks, limit: limit)
+            for pad in Set(pattern.notes.map(\.pad)) {
+                length = commonMultiple(length, pattern.steps(forPad: pad) * Pattern.ticksPerStep, limit: limit)
+            }
+        }
         var events: [ScheduledEvent] = []
         for pattern in project.patterns {
             let groupOffset = (GroupID.allCases.firstIndex(of: pattern.group) ?? 0) * PadGroup.padCount
-            var start = 0
-            while start < length {
-                for note in pattern.notes where note.tick < pattern.lengthInTicks {
-                    let tick = start + note.tick + Swing.offset(forTick: note.tick, amount: swing)
-                    guard tick < length else { continue }
-                    events.append(ScheduledEvent(tick: tick, slot: groupOffset + note.pad, velocity: Float(note.velocity)))
+            for note in pattern.notes {
+                let period = pattern.steps(forPad: note.pad) * Pattern.ticksPerStep
+                guard note.tick < period else { continue }
+                let repeats = min(max(note.ratchet, Note.ratchetRange.lowerBound), Note.ratchetRange.upperBound)
+                let offset = note.tick + Swing.offset(forTick: note.tick, amount: swing)
+                var start = 0
+                while start < length {
+                    for hit in 0..<repeats {
+                        let tick = start + offset + hit * Pattern.ticksPerStep / repeats
+                        guard tick < length else { continue }
+                        events.append(ScheduledEvent(
+                            tick: tick,
+                            slot: groupOffset + note.pad,
+                            velocity: Float(note.velocity),
+                            chance: Float(note.probability),
+                            pitch: Float(note.pitchRatio),
+                            followsPrevious: hit > 0
+                        ))
+                    }
+                    start += period
                 }
-                start += pattern.lengthInTicks
             }
         }
         events.sort { ($0.tick, $0.slot) < ($1.tick, $1.slot) }
         return (events, length)
+    }
+
+    /// The least common multiple, or `limit` when the two only meet beyond it.
+    private static func commonMultiple(_ a: Int, _ b: Int, limit: Int) -> Int {
+        guard a > 0, b > 0 else { return max(a, b) }
+        var x = a
+        var y = b
+        while y != 0 { (x, y) = (y, x % y) }
+        let multiple = a / x * b
+        return multiple > limit ? limit : multiple
     }
 }
 

@@ -34,6 +34,8 @@ final class RenderCore: @unchecked Sendable {
         var mode: UInt8 = 0
         /// Zero means the slot chokes nothing.
         var choke: Int32 = 0
+        /// Whether the sequencer's last hit on this slot passed its dice roll.
+        var lastPlayed = true
     }
 
     private static let tolerance = 1e-6
@@ -83,6 +85,7 @@ final class RenderCore: @unchecked Sendable {
     private let duckRelease: Float
 
     // Sequencer state, touched only by the render thread.
+    private var randomState: UInt64 = 0x2545_F491_4F6C_DD1D
     private var events: UnsafePointer<SequenceEvent>?
     private var eventCount = 0
     private var cursor = 0
@@ -415,8 +418,13 @@ final class RenderCore: @unchecked Sendable {
             while cursor < eventCount, let events, Double(events[cursor].tick) <= position + Self.tolerance {
                 let event = events[cursor]
                 cursor += 1
-                if loopCount >= event.firstLoop {
-                    startVoice(slot: event.slot, velocity: event.velocity, delay: Int32(frame))
+                let slotIndex = Int(event.slot)
+                guard slotIndex >= 0, slotIndex < slotCount else { continue }
+                // A repeat inside a step copies the dice roll of the hit that started it.
+                let plays = event.chance < 0 ? slots[slotIndex].lastPlayed : (event.chance >= 1 || nextRandom() < event.chance)
+                slots[slotIndex].lastPlayed = plays
+                if plays, loopCount >= event.firstLoop {
+                    startVoice(slot: event.slot, velocity: event.velocity, delay: Int32(frame), pitch: Double(event.pitch))
                 }
             }
             if clickFramesLeft > 0 {
@@ -429,6 +437,14 @@ final class RenderCore: @unchecked Sendable {
         }
         playheadTick.store(Int(position.rounded(.down)), ordering: .relaxed)
         playheadLoop.store(Int(loopCount), ordering: .relaxed)
+    }
+
+    /// A cheap random number from 0 up to 1; xorshift needs no allocation or lock.
+    private func nextRandom() -> Float {
+        randomState ^= randomState << 13
+        randomState ^= randomState >> 7
+        randomState ^= randomState << 17
+        return Float(randomState >> 40) / Float(1 << 24)
     }
 
     private func fadeOut(slot: Int32) {

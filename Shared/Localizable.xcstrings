@@ -1212,6 +1212,206 @@
           }
         }
       }
+    },
+    "Sound. Tap again for steps": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvuk. Ťukni znova pre kroky"
+          }
+        }
+      }
+    },
+    "Steps. Tap again for track": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kroky. Ťukni znova pre stopu"
+          }
+        }
+      }
+    },
+    "Track. Tap again to close": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopa. Ťukni znova a zavri"
+          }
+        }
+      }
+    },
+    "Chance": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šanca"
+          }
+        }
+      }
+    },
+    "Loud": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sila"
+          }
+        }
+      }
+    },
+    "Length": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dĺžka"
+          }
+        }
+      }
+    },
+    "Hits": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Údery"
+          }
+        }
+      }
+    },
+    "Shift": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posun"
+          }
+        }
+      }
+    },
+    "Prev": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Späť"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ďalej"
+          }
+        }
+      }
+    },
+    "Chance %lld percent": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šanca %lld percent"
+          }
+        }
+      }
+    },
+    "Plays %lld times": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hrá %lld krát"
+          }
+        }
+      }
+    },
+    "Pitch %lld semitones": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladenie %lld poltónov"
+          }
+        }
+      }
+    },
+    "Loudness %lld percent": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sila %lld percent"
+          }
+        }
+      }
+    },
+    "Track length": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dĺžka stopy"
+          }
+        }
+      }
+    },
+    "%lld steps, then repeats": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld krokov, potom znova"
+          }
+        }
+      }
+    },
+    "%lld spread evenly": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld rovnomerne"
+          }
+        }
+      }
+    },
+    "%lld steps later": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %lld krokov neskôr"
+          }
+        }
+      }
+    },
+    "Pad %lld, step %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pad %1$lld, krok %2$lld"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úprava"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

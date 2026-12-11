@@ -252,7 +252,14 @@ final class EventTable: @unchecked Sendable {
         events = .allocate(capacity: max(1, source.count))
         events.initialize(repeating: SequenceEvent(tick: 0, slot: 0, velocity: 0, firstLoop: 0), count: max(1, source.count))
         for (index, event) in source.enumerated() {
-            events[index] = SequenceEvent(tick: Int32(event.tick), slot: Int32(event.slot), velocity: event.velocity, firstLoop: Int32(event.firstLoop))
+            events[index] = SequenceEvent(
+                tick: Int32(event.tick),
+                slot: Int32(event.slot),
+                velocity: event.velocity,
+                firstLoop: Int32(event.firstLoop),
+                chance: event.followsPrevious ? -1 : event.chance,
+                pitch: event.pitch
+            )
         }
     }
 

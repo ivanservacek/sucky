@@ -29,6 +29,9 @@ struct SequenceEvent: BitwiseCopyable {
     var slot: Int32
     var velocity: Float
     var firstLoop: Int32
+    /// Chance from 0 to 1 that the event plays; negative means "do what the last hit on this slot did".
+    var chance: Float = 1
+    var pitch: Float = 1
 }
 
 /// Lock-free single-producer, single-consumer ring buffer.

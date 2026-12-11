@@ -33,6 +33,8 @@ struct PadEditorPanel: View {
                     ) { $0.chokeGroup = $0.chokeGroup == nil ? 1 : nil }
                 }
             }
+            // The waveform gives way first; the two rows of controls keep their full size.
+            .frame(minHeight: 2 * Metrics.minimumKeySize + Metrics.gridSpacing)
         }
     }
 

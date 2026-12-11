@@ -241,6 +241,59 @@ import Testing
         #expect(core.playheadLoop.load(ordering: .relaxed) == 2)
     }
 
+    @Test func chanceDecidesWhetherAStepPlaysAndRepeatsFollowIt() {
+        let buffer = SampleBuffer(samples: [1, 0, 0, 0], sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        // Step one never plays, and neither does its repeat. Step two always plays with its repeat.
+        let table = EventTable([
+            ScheduledEvent(tick: 0, slot: 0, velocity: 1, chance: 0),
+            ScheduledEvent(tick: 12, slot: 0, velocity: 1, followsPrevious: true),
+            ScheduledEvent(tick: 24, slot: 0, velocity: 1, chance: 1),
+            ScheduledEvent(tick: 36, slot: 0, velocity: 1, followsPrevious: true),
+        ])
+        core.queue.push(EngineCommand(kind: .tempo, rate: 120))
+        core.queue.push(EngineCommand(kind: .setPattern, frameCount: table.count, start: 48, events: UnsafePointer(table.events)))
+        core.queue.push(EngineCommand(kind: .play, start: 0))
+        var output: [Float] = []
+        for _ in 0..<24 {
+            output += render(core, frames: 512)
+        }
+        let hits = output.indices.filter { output[$0] > 0.5 }
+        #expect(hits == [6000, 9000])
+    }
+
+    @Test func halfChancePlaysRoughlyHalfTheTime() {
+        let buffer = SampleBuffer(samples: [1, 0, 0, 0], sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        let table = EventTable([ScheduledEvent(tick: 0, slot: 0, velocity: 1, chance: 0.5)])
+        core.queue.push(EngineCommand(kind: .tempo, rate: 120))
+        // A loop of six ticks (1500 frames) gives 200 passes in 300 000 frames.
+        core.queue.push(EngineCommand(kind: .setPattern, frameCount: 1, start: 6, events: UnsafePointer(table.events)))
+        core.queue.push(EngineCommand(kind: .play, start: 0))
+        var count = 0
+        for _ in 0..<600 {
+            count += render(core, frames: 500).count { $0 > 0.5 }
+        }
+        #expect(count > 60)
+        #expect(count < 140)
+    }
+
+    @Test func pitchLockChangesPlaybackSpeedOfOneHit() {
+        // A ramp shows how fast the sample is read: twice the speed means twice the slope.
+        let ramp = (0..<64).map { Float($0) / 64 }
+        let buffer = SampleBuffer(samples: ramp, sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        let table = EventTable([ScheduledEvent(tick: 0, slot: 0, velocity: 1, pitch: 2)])
+        core.queue.push(EngineCommand(kind: .tempo, rate: 120))
+        core.queue.push(EngineCommand(kind: .setPattern, frameCount: 1, start: 384, events: UnsafePointer(table.events)))
+        core.queue.push(EngineCommand(kind: .play, start: 0))
+        let output = render(core, frames: 64)
+        let peak = output.indices.max { output[$0] < output[$1] } ?? 0
+        // At double speed the 64-frame ramp is over after about 32 frames.
+        #expect(peak > 24)
+        #expect(peak < 36)
+    }
+
     @Test func countInClicksButPlaysNoNotesAndStopSilencesTheTransport() {
         let buffer = SampleBuffer(samples: [Float](repeating: 0.9, count: 64), sampleRate: 48_000)
         let core = makeCore(with: buffer)

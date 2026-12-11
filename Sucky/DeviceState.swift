@@ -22,6 +22,11 @@ final class DeviceState {
         case pads, keys, fx
     }
 
+    /// What the MORE key shows; each press moves to the next page, then closes.
+    enum MorePage {
+        case sound, steps, track
+    }
+
     var project = FactoryKit.project(name: String(localized: "First Beat"))
     var colorway: Colorway = .standard
     var selectedGroup: GroupID = .a
@@ -29,6 +34,11 @@ final class DeviceState {
     var isPlaying = false
     var isRecording = false
     var showsMore = false
+    private(set) var morePage: MorePage = .sound
+    /// The step the lock knobs work on: the one touched last.
+    private(set) var selectedStep = 0
+    /// How far the SHIFT knob has moved the selected track.
+    private var trackShift = 0
     var showsImporter = false
     private(set) var isRecordingSample = false
     var level = 0.8
@@ -175,8 +185,7 @@ final class DeviceState {
     /// The sixteenth-note step under the playhead, or nil when stopped or counting in.
     func playheadStep() -> Int? {
         guard let tick = engine.playheadTick, tick >= 0 else { return nil }
-        let pattern = selectedPattern
-        return (tick % pattern.lengthInTicks) / Pattern.ticksPerStep
+        return (tick % (selectedTrackSteps * Pattern.ticksPerStep)) / Pattern.ticksPerStep
     }
 
     /// Tempo mapped onto a knob: 60 to 200 beats per minute.
@@ -208,7 +217,125 @@ final class DeviceState {
         project.editPattern(for: selectedGroup) { $0.toggle(step: step, pad: pad) }
         sendPattern()
         let isOn = selectedPattern.hasNote(step: step, pad: pad)
+        selectedStep = step
         say(String(localized: "Step \(step + 1)"), isOn ? String(localized: "On") : String(localized: "Off"))
+    }
+
+    // MARK: Step locks and tracks
+
+    /// How many steps the selected pad's track runs before it starts over.
+    var selectedTrackSteps: Int {
+        selectedPattern.steps(forPad: selectedPadIndex)
+    }
+
+    private var selectedNote: Note? {
+        selectedPattern.note(step: selectedStep, pad: selectedPadIndex)
+    }
+
+    /// Moves the lock knobs to a neighboring step without switching anything on or off.
+    func moveStep(by offset: Int) {
+        let count = selectedTrackSteps
+        selectedStep = (((selectedStep + offset) % count) + count) % count
+        say(String(localized: "Step \(selectedStep + 1)"), selectedNote == nil ? String(localized: "Off") : String(localized: "On"))
+    }
+
+    /// Changes the selected step. Turning a knob on a step that is off switches it on.
+    private func editStep(_ key: String, _ value: String, _ change: (inout Note) -> Void) {
+        checkpoint(continuous: "step-\(key)")
+        let step = min(selectedStep, selectedTrackSteps - 1)
+        let pad = selectedPadIndex
+        selectedStep = step
+        project.editPattern(for: selectedGroup) { $0.editNote(step: step, pad: pad, change) }
+        sendPattern()
+        say(String(localized: "Step \(step + 1)"), value)
+    }
+
+    var stepChance: Double {
+        get { selectedNote?.probability ?? 1 }
+        set {
+            editStep("chance", String(localized: "Chance \(Int((newValue * 100).rounded())) percent")) { $0.probability = newValue }
+        }
+    }
+
+    /// One to four hits inside the step.
+    var stepRepeat: Double {
+        get { Double((selectedNote?.ratchet ?? 1) - 1) / 3 }
+        set {
+            let count = 1 + Int((newValue * 3).rounded())
+            guard count != selectedNote?.ratchet else { return }
+            editStep("repeat", String(localized: "Plays \(count) times")) { $0.ratchet = count }
+        }
+    }
+
+    /// An octave down to an octave up, for this step only.
+    var stepPitch: Double {
+        get { Double((selectedNote?.pitch ?? 0) + 12) / 24 }
+        set {
+            let semitones = Int((newValue * 24).rounded()) - 12
+            guard semitones != selectedNote?.pitch else { return }
+            editStep("pitch", String(localized: "Pitch \(semitones) semitones")) { $0.pitch = semitones }
+        }
+    }
+
+    var stepLoudness: Double {
+        get { selectedNote?.velocity ?? 1 }
+        set {
+            let velocity = max(0.05, newValue)
+            editStep("loud", String(localized: "Loudness \(Int((velocity * 100).rounded())) percent")) { $0.velocity = velocity }
+        }
+    }
+
+    /// Tracks shorter than the bar start over early and drift against the others.
+    var trackLength: Double {
+        get { Double(selectedTrackSteps - 1) / Double(max(1, selectedPattern.stepCount - 1)) }
+        set {
+            let steps = 1 + Int((newValue * Double(selectedPattern.stepCount - 1)).rounded())
+            guard steps != selectedTrackSteps else { return }
+            checkpoint(continuous: "track-length")
+            let pad = selectedPadIndex
+            project.editPattern(for: selectedGroup) { $0.setSteps(steps, forPad: pad) }
+            selectedStep = min(selectedStep, steps - 1)
+            trackShift = min(trackShift, steps - 1)
+            sendPattern()
+            say(String(localized: "Track length"), String(localized: "\(steps) steps, then repeats"))
+        }
+    }
+
+    private var trackHitCount: Int {
+        let end = selectedTrackSteps * Pattern.ticksPerStep
+        return selectedPattern.notes.count { $0.pad == selectedPadIndex && $0.tick < end }
+    }
+
+    /// Spreads this many hits evenly over the track.
+    var trackHits: Double {
+        get { Double(trackHitCount) / Double(selectedTrackSteps) }
+        set {
+            let steps = selectedTrackSteps
+            let hits = Int((newValue * Double(steps)).rounded())
+            guard hits != trackHitCount else { return }
+            checkpoint(continuous: "track-hits")
+            let pad = selectedPadIndex
+            let layout = Euclid.pattern(hits: hits, steps: steps, rotation: trackShift)
+            project.editPattern(for: selectedGroup) { $0.setTrack(pad: pad, steps: layout) }
+            sendPattern()
+            say(String(localized: "Hits"), String(localized: "\(hits) spread evenly"))
+        }
+    }
+
+    /// Slides the whole track later, wrapping at its end.
+    var trackShiftKnob: Double {
+        get { Double(trackShift) / Double(max(1, selectedTrackSteps - 1)) }
+        set {
+            let shift = Int((newValue * Double(selectedTrackSteps - 1)).rounded())
+            guard shift != trackShift else { return }
+            checkpoint(continuous: "track-shift")
+            let pad = selectedPadIndex
+            let offset = shift - trackShift
+            project.editPattern(for: selectedGroup) { $0.rotateTrack(pad: pad, by: offset) }
+            trackShift = shift
+            sendPattern()
+            say(String(localized: "Shift"), String(localized: "\(shift) steps later"))
+        }
     }
 
     func clearPattern() {
@@ -224,9 +351,12 @@ final class DeviceState {
         var compiled = PatternCompiler.compile(project, swing: swing)
         if let armedSlot {
             let nextLoop = engine.playheadLoop + 1
-            for index in compiled.events.indices where compiled.events[index].slot == armedSlot && compiled.events[index].tick >= armedTick {
-                compiled.events[index].firstLoop = nextLoop
-                break
+            if let first = compiled.events.firstIndex(where: { $0.slot == armedSlot && $0.tick >= armedTick }) {
+                // Repeats inside the same step stay silent along with the hit that starts them.
+                let end = compiled.events[first].tick + Pattern.ticksPerStep
+                for index in first..<compiled.events.count where compiled.events[index].slot == armedSlot && compiled.events[index].tick < end {
+                    compiled.events[index].firstLoop = nextLoop
+                }
             }
         }
         engine.setPattern(compiled.events, lengthInTicks: compiled.lengthInTicks)
@@ -238,8 +368,10 @@ final class DeviceState {
         guard let tick = engine.playheadTick, tick >= 0 else { return }
         history.record(project)
         var pattern = selectedPattern
-        let local = tick % pattern.lengthInTicks
-        let snapped = Quantize.snap(tick: local, length: pattern.lengthInTicks)
+        // A short track wraps early, so the hit lands where that track is right now.
+        let period = pattern.steps(forPad: pad.index) * Pattern.ticksPerStep
+        let local = tick % period
+        let snapped = Quantize.snap(tick: local, length: period)
         pattern.add(Note(tick: snapped, pad: pad.index))
         project.editPattern(for: selectedGroup) { $0 = pattern }
         let slot = SamplerEngine.slot(group: selectedGroup, pad: pad.index)
@@ -393,7 +525,9 @@ final class DeviceState {
     }
 
     func press(_ pad: Pad) {
+        if selectedPadIndex != pad.index { trackShift = 0 }
         selectedPadIndex = pad.index
+        selectedStep = min(selectedStep, selectedTrackSteps - 1)
         if let layer = armedLayer, !pad.isEmpty {
             freeze(pad, intoLayer: layer)
             return
@@ -519,6 +653,8 @@ final class DeviceState {
 
     func select(_ group: GroupID) {
         selectedGroup = group
+        trackShift = 0
+        selectedStep = min(selectedStep, selectedTrackSteps - 1)
         say(String(localized: "Group \(group.label)"), String(localized: "Selected"))
     }
 
@@ -574,6 +710,8 @@ final class DeviceState {
             return
         }
         project = previous
+        trackShift = 0
+        selectedStep = min(selectedStep, selectedTrackSteps - 1)
         syncEngine()
         say(String(localized: "Undo"), String(localized: "Done"))
     }
@@ -749,8 +887,24 @@ final class DeviceState {
     }
 
     func toggleMore() {
-        showsMore.toggle()
-        say(String(localized: "More"), showsMore ? String(localized: "Open") : String(localized: "Closed"))
+        let title = String(localized: "More")
+        guard showsMore else {
+            showsMore = true
+            morePage = .sound
+            say(title, String(localized: "Sound. Tap again for steps"))
+            return
+        }
+        switch morePage {
+        case .sound:
+            morePage = .steps
+            say(title, String(localized: "Steps. Tap again for track"))
+        case .steps:
+            morePage = .track
+            say(title, String(localized: "Track. Tap again to close"))
+        case .track:
+            showsMore = false
+            say(title, String(localized: "Closed"))
+        }
     }
 
     func turned(_ title: String, to value: Double) {
