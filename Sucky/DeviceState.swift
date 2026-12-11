@@ -670,13 +670,15 @@ final class DeviceState {
     }
 
     /// Loads an audio file onto the selected pad.
-    func importSample(from url: URL) {
+    /// Loads a sound file into a pad: the one touched last, or the one a file was dropped on.
+    func importSample(from url: URL, toPad index: Int? = nil) {
+        let index = index ?? selectedPadIndex
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let buffer = try SampleBuffer(contentsOf: url)
-            assign(buffer, named: url.deletingPathExtension().lastPathComponent, toPad: selectedPadIndex)
-            say(String(localized: "Pad \(selectedPadIndex + 1)"), String(localized: "Imported"))
+            assign(buffer, named: url.deletingPathExtension().lastPathComponent, toPad: index)
+            say(String(localized: "Pad \(index + 1)"), String(localized: "Imported"))
         } catch {
             say(String(localized: "Import"), String(localized: "Could not read that file"))
         }

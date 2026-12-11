@@ -80,6 +80,12 @@ struct PlayingSurface: View {
             } onRelease: {
                 state.release(pad)
             }
+            // A sound file dragged from Files or the Finder lands on the pad it is dropped on.
+            .dropDestination(for: URL.self) { urls, _ in
+                guard let url = urls.first else { return false }
+                state.importSample(from: url, toPad: pad.index)
+                return true
+            }
         }
     }
 
