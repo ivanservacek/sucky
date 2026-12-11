@@ -28,17 +28,22 @@ public struct DeviceLayout<Display: View, Surface: View>: View {
     private let display: (_ showsPanel: Bool) -> Display
     private let surface: () -> Surface
 
+    private let expandsDisplay: Bool
+
+    /// - Parameter expandsDisplay: Ask for the panel even on a narrow body.
     public init(
+        expandsDisplay: Bool = false,
         @ViewBuilder display: @escaping (_ showsPanel: Bool) -> Display,
         @ViewBuilder surface: @escaping () -> Surface
     ) {
+        self.expandsDisplay = expandsDisplay
         self.display = display
         self.surface = surface
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let arrangement = SurfaceArrangement.resolve(size: proxy.size, fold: fold(in: proxy))
+            let arrangement = SurfaceArrangement.resolve(size: proxy.size, fold: fold(in: proxy), expandsDisplay: expandsDisplay)
             ZStack(alignment: .topLeading) {
                 if let seam = arrangement.seam {
                     Seam(axis: arrangement.axis)

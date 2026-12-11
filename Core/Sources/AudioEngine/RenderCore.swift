@@ -21,7 +21,16 @@ final class RenderCore: @unchecked Sendable {
     struct Slot {
         var samples: UnsafePointer<Float>?
         var frameCount = 0
+        /// Ratio between the sample's own rate and the output rate.
         var rate: Double = 1
+        /// First frame played and the frame after the last one played.
+        var start = 0
+        var end = 0
+        var pitch: Double = 1
+        /// 0 one-shot, 1 gate, 2 loop.
+        var mode: UInt8 = 0
+        /// Zero means the slot chokes nothing.
+        var choke: Int32 = 0
     }
 
     let voiceCount: Int
@@ -80,15 +89,19 @@ final class RenderCore: @unchecked Sendable {
 
     private func mix(voice: inout Voice, frameCount: Int, into output: UnsafeMutablePointer<Float>) {
         let slot = slots[Int(voice.slot)]
-        guard let samples = slot.samples else {
+        guard let samples = slot.samples, slot.end - slot.start > 1 else {
             voice.isActive = false
             return
         }
-        let lastFrame = Double(slot.frameCount - 1)
+        let firstFrame = Double(slot.start)
+        let lastFrame = Double(slot.end - 1)
         for frame in 0..<frameCount {
-            guard voice.position < lastFrame else {
-                voice.isActive = false
-                return
+            if voice.position >= lastFrame {
+                guard slot.mode == 2 else {
+                    voice.isActive = false
+                    return
+                }
+                voice.position = firstFrame
             }
             let index = Int(voice.position)
             let fraction = Float(voice.position - Double(index))
@@ -110,25 +123,42 @@ final class RenderCore: @unchecked Sendable {
         switch command.kind {
         case .trigger:
             guard slotIndex >= 0, slotIndex < slotCount, slots[slotIndex].samples != nil else { return }
-            release(slot: command.slot)
+            fadeOut(slot: command.slot)
+            let choke = slots[slotIndex].choke
+            if choke > 0 {
+                for index in 0..<voiceCount where voices[index].isActive && slots[Int(voices[index].slot)].choke == choke {
+                    voices[index].isReleasing = true
+                }
+            }
             let index = freeVoiceIndex()
             clock &+= 1
             voices[index] = Voice(
                 isActive: true,
                 slot: command.slot,
-                position: 0,
-                rate: slots[slotIndex].rate,
+                position: Double(slots[slotIndex].start),
+                rate: slots[slotIndex].rate * slots[slotIndex].pitch,
                 gain: command.value,
                 age: clock
             )
         case .release:
-            release(slot: command.slot)
+            // One-shots ignore the finger lifting.
+            guard slotIndex >= 0, slotIndex < slotCount, slots[slotIndex].mode != 0 else { return }
+            fadeOut(slot: command.slot)
         case .loadSlot:
             guard slotIndex >= 0, slotIndex < slotCount else { return }
             for index in 0..<voiceCount where voices[index].slot == command.slot {
                 voices[index].isActive = false
             }
-            slots[slotIndex] = Slot(samples: command.samples, frameCount: command.frameCount, rate: command.rate)
+            slots[slotIndex] = Slot(samples: command.samples, frameCount: command.frameCount, rate: command.rate, start: 0, end: command.frameCount)
+        case .configureSlot:
+            guard slotIndex >= 0, slotIndex < slotCount else { return }
+            let frameCount = slots[slotIndex].frameCount
+            let start = min(max(0, command.start), max(0, frameCount - 2))
+            slots[slotIndex].start = start
+            slots[slotIndex].end = min(frameCount, max(start + 2, command.frameCount))
+            slots[slotIndex].pitch = command.rate
+            slots[slotIndex].mode = command.mode
+            slots[slotIndex].choke = command.choke
         case .masterLevel:
             masterLevel = command.value
         case .tone:
@@ -142,7 +172,7 @@ final class RenderCore: @unchecked Sendable {
         }
     }
 
-    private func release(slot: Int32) {
+    private func fadeOut(slot: Int32) {
         for index in 0..<voiceCount where voices[index].isActive && voices[index].slot == slot {
             voices[index].isReleasing = true
         }

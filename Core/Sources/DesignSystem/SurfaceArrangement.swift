@@ -19,6 +19,7 @@ public struct SurfaceArrangement: Equatable, Sendable {
     public static func resolve(
         size: CGSize,
         fold: CGRect?,
+        expandsDisplay: Bool = false,
         spacing: CGFloat = Metrics.bodyPadding
     ) -> SurfaceArrangement {
         let half = spacing / 2
@@ -51,9 +52,10 @@ public struct SurfaceArrangement: Equatable, Sendable {
                 seam: nil
             )
         }
-        let showsPanel = size.width >= panelMinimumWidth
+        // A narrow body shows the panel only on request, and gives it room by shrinking the keys.
+        let showsPanel = size.width >= panelMinimumWidth || expandsDisplay
         let displayHeight = showsPanel
-            ? (size.height * 0.4).rounded()
+            ? (size.height * (size.width >= panelMinimumWidth ? 0.4 : 0.45)).rounded()
             : max(72, (size.height * 0.15).rounded())
         return SurfaceArrangement(
             axis: .vertical,

@@ -40,7 +40,7 @@ struct PlayingSurface: View {
             DeviceKey("Record", symbol: "circle.fill", role: .accent, isLit: state.isRecording) {
                 state.toggleRecord()
             }
-            DeviceKey("Sample", symbol: "mic.fill", role: .dark) {
+            DeviceKey("Sample", symbol: "mic.fill", role: .dark, isLit: state.isSampling) {
                 state.sample()
             }
             DeviceKey("Undo", symbol: "arrow.uturn.backward") {
@@ -50,9 +50,12 @@ struct PlayingSurface: View {
             ForEach(state.pads) { pad in
                 DeviceKey(
                     verbatim: String(pad.index + 1),
-                    caption: state.name(of: pad).map { Text(verbatim: $0) } ?? Text("Empty")
+                    caption: state.name(of: pad).map { Text(verbatim: $0) } ?? Text("Empty"),
+                    isLit: state.recordingPadIndex == pad.index || (state.showsMore && state.selectedPadIndex == pad.index)
                 ) {
                     state.press(pad)
+                } onRelease: {
+                    state.release(pad)
                 }
             }
         }

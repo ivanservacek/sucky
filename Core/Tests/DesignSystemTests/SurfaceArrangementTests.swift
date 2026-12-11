@@ -12,6 +12,13 @@ import Testing
         #expect(result.surfaceFrame.maxY == 760)
     }
 
+    @Test func narrowPortraitMakesRoomForThePanelOnRequestAndKeepsKeysTappable() {
+        let result = SurfaceArrangement.resolve(size: CGSize(width: 342, height: 640), fold: nil, expandsDisplay: true)
+        #expect(result.showsPanel)
+        // Six rows of keys must still be at least 44 points tall.
+        #expect(result.surfaceFrame.height >= 6 * 44 + 5 * 6)
+    }
+
     @Test func widePortraitAddsThePanel() {
         let result = SurfaceArrangement.resolve(size: CGSize(width: 800, height: 1100), fold: nil)
         #expect(result.axis == .vertical)

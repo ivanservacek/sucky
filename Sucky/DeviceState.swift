@@ -19,10 +19,20 @@ final class DeviceState {
     var isPlaying = false
     var isRecording = false
     var showsMore = false
+    var showsImporter = false
+    private(set) var isRecordingSample = false
     var level = 0.8
     var tone = 1.0
     var fader = 0.7
+    /// The pad the editor works on: the one touched last.
+    private(set) var selectedPadIndex = 0
+    private(set) var isSampling = false
+    private(set) var recordingPadIndex: Int?
     private let engine = SamplerEngine()
+    private let recorder = SampleRecorder()
+    private var buffers: [Sample.ID: SampleBuffer] = [:]
+    private var peaks: [Sample.ID: [Float]] = [:]
+    private var recordingCount = 0
     private(set) var touchedTitle = String(localized: "Ready")
     private(set) var touchedValue = String(localized: "Tap any pad")
 
@@ -37,7 +47,7 @@ final class DeviceState {
             title: touchedTitle,
             value: touchedValue,
             isPlaying: isPlaying,
-            isRecording: isRecording
+            isRecording: isRecording || isRecordingSample
         )
     }
 
@@ -61,11 +71,13 @@ final class DeviceState {
         }
         engine.setMasterLevel(level)
         engine.setTone(tone)
-        let buffers = await Self.renderFactoryKit(sampleRate: engine.sampleRate)
+        let rendered = await Self.renderFactoryKit(sampleRate: engine.sampleRate)
         for group in project.groups {
             for pad in group.pads {
-                guard let fileName = project.sample(pad.sampleID)?.fileName, let buffer = buffers[fileName] else { continue }
+                guard let sample = project.sample(pad.sampleID), let buffer = rendered[sample.fileName] else { continue }
+                install(buffer, for: sample.id)
                 engine.load(buffer, slot: SamplerEngine.slot(group: group.id, pad: pad.index))
+                engine.configure(slot: SamplerEngine.slot(group: group.id, pad: pad.index), pad: pad)
             }
         }
     }
@@ -90,14 +102,113 @@ final class DeviceState {
         turned(String(localized: "Tone"), to: tone)
     }
 
+    // MARK: Pads
+
+    var selectedPad: Pad? {
+        pads.first { $0.index == selectedPadIndex }
+    }
+
+    var selectedPeaks: [Float] {
+        selectedPad?.sampleID.flatMap { peaks[$0] } ?? []
+    }
+
     func press(_ pad: Pad) {
-        if !pad.isEmpty {
-            engine.trigger(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index))
+        selectedPadIndex = pad.index
+        if pad.isEmpty || isSampling {
+            beginRecording(into: pad)
+            return
         }
-        say(
-            String(localized: "Pad \(pad.index + 1)"),
-            name(of: pad) ?? String(localized: "Hold to record")
-        )
+        engine.trigger(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index))
+        say(String(localized: "Pad \(pad.index + 1)"), name(of: pad) ?? "")
+    }
+
+    func release(_ pad: Pad) {
+        if recordingPadIndex == pad.index {
+            finishRecording(into: pad)
+        } else {
+            engine.release(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index))
+        }
+    }
+
+    /// Changes the selected pad and pushes its settings to the engine.
+    func editSelectedPad(_ title: String, _ value: String, _ change: (inout Pad) -> Void) {
+        guard let groupIndex = project.groups.firstIndex(where: { $0.id == selectedGroup }),
+              let padIndex = project.groups[groupIndex].pads.firstIndex(where: { $0.index == selectedPadIndex })
+        else { return }
+        change(&project.groups[groupIndex].pads[padIndex])
+        let pad = project.groups[groupIndex].pads[padIndex]
+        engine.configure(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index), pad: pad)
+        say(title, value)
+    }
+
+    // MARK: Sampling
+
+    private func install(_ buffer: SampleBuffer, for id: Sample.ID) {
+        buffers[id] = buffer
+        peaks[id] = buffer.peaks(count: 96)
+    }
+
+    /// Puts new audio on a pad, replacing whatever was there.
+    private func assign(_ buffer: SampleBuffer, named name: String, toPad index: Int) {
+        guard let groupIndex = project.groups.firstIndex(where: { $0.id == selectedGroup }),
+              let padIndex = project.groups[groupIndex].pads.firstIndex(where: { $0.index == index })
+        else { return }
+        let sample = Sample(name: name, fileName: "\(UUID().uuidString).wav")
+        project.samples.append(sample)
+        project.groups[groupIndex].pads[padIndex] = Pad(index: index, sampleID: sample.id)
+        install(buffer, for: sample.id)
+        let slot = SamplerEngine.slot(group: selectedGroup, pad: index)
+        engine.load(buffer, slot: slot)
+        engine.configure(slot: slot, pad: project.groups[groupIndex].pads[padIndex])
+        engine.trigger(slot: slot)
+    }
+
+    private func beginRecording(into pad: Pad) {
+        recordingPadIndex = pad.index
+        say(String(localized: "Pad \(pad.index + 1)"), String(localized: "Keep holding and make a sound"))
+        Task {
+            guard await recorder.requestPermission() else {
+                recordingPadIndex = nil
+                say(String(localized: "Microphone"), String(localized: "Allow it in Settings to record"))
+                return
+            }
+            // The finger may have lifted while the permission prompt was up.
+            guard recordingPadIndex == pad.index else { return }
+            do {
+                try recorder.start()
+                isRecordingSample = true
+            } catch {
+                recordingPadIndex = nil
+                say(String(localized: "Microphone"), String(localized: "No sound input found"))
+            }
+        }
+    }
+
+    private func finishRecording(into pad: Pad) {
+        recordingPadIndex = nil
+        isRecordingSample = false
+        guard let buffer = recorder.stop() else {
+            say(String(localized: "Pad \(pad.index + 1)"), String(localized: "Too short. Hold the pad longer"))
+            return
+        }
+        isSampling = false
+        recordingCount += 1
+        let name = String(localized: "Rec \(recordingCount)")
+        assign(buffer, named: name, toPad: pad.index)
+        say(String(localized: "Pad \(pad.index + 1)"), String(localized: "Recorded"))
+    }
+
+    /// Loads an audio file onto the selected pad.
+    func importSample(from url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let buffer = try SampleBuffer(contentsOf: url)
+            assign(buffer, named: url.deletingPathExtension().lastPathComponent, toPad: selectedPadIndex)
+            say(String(localized: "Pad \(selectedPadIndex + 1)"), String(localized: "Imported"))
+        } catch {
+            say(String(localized: "Import"), String(localized: "Could not read that file"))
+        }
     }
 
     func select(_ group: GroupID) {
@@ -130,7 +241,8 @@ final class DeviceState {
     }
 
     func sample() {
-        say(String(localized: "Sample"), String(localized: "Hold a pad to record into it"))
+        isSampling.toggle()
+        say(String(localized: "Sample"), isSampling ? String(localized: "Hold a pad to record into it") : String(localized: "Off"))
     }
 
     func undo() {

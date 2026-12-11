@@ -1,17 +1,21 @@
 import DesignSystem
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The whole device: display on one part of the body, playing surface on the other.
 struct MainScreen: View {
     @Environment(DeviceState.self) private var state
 
     var body: some View {
-        DeviceLayout { showsPanel in
+        @Bindable var state = state
+        DeviceLayout(expandsDisplay: state.showsMore) { showsPanel in
             VStack(spacing: Metrics.bodyPadding) {
                 DisplayStrip(state.readout)
-                    .frame(maxHeight: showsPanel ? 140 : .infinity)
+                    .frame(maxHeight: showsPanel ? 120 : .infinity)
                 if showsPanel {
-                    if state.isAmbient {
+                    if state.showsMore {
+                        PadEditorPanel()
+                    } else if state.isAmbient {
                         AmbientLayersPanel()
                     } else {
                         StepGridPanel()
@@ -22,17 +26,26 @@ struct MainScreen: View {
             PlayingSurface()
         }
         .environment(\.colorway, state.colorway)
+        .fileImporter(isPresented: $state.showsImporter, allowedContentTypes: [.audio]) { result in
+            if case .success(let url) = result {
+                state.importSample(from: url)
+            }
+        }
     }
 }
 
 private struct MainScreenPreview: View {
     @State private var state = DeviceState()
     var ambient = false
+    var more = false
 
     var body: some View {
         MainScreen()
             .environment(state)
-            .onAppear { if ambient { state.colorway = .darkAmbient } }
+            .onAppear {
+                if ambient { state.colorway = .darkAmbient }
+                if more { state.toggleMore() }
+            }
     }
 }
 
@@ -69,4 +82,13 @@ private struct MainScreenPreview: View {
 
 #Preview("Dark Ambient, iPhone", traits: .fixedLayout(width: 393, height: 760)) {
     MainScreenPreview(ambient: true)
+}
+
+#Preview("More, iPhone", traits: .fixedLayout(width: 393, height: 760)) {
+    MainScreenPreview(more: true)
+}
+
+#Preview("More, Duo half-folded", traits: .fixedLayout(width: 700, height: 760)) {
+    MainScreenPreview(more: true)
+        .environment(\.simulatedFold, .horizontal)
 }

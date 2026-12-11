@@ -15,6 +15,8 @@ public final class SamplerEngine {
     /// Keeps every buffer the render thread may still read alive until the engine goes away.
     private var loaded: [SampleBuffer] = []
     private var pending: [EngineCommand] = []
+    private var configurationChanges: Task<Void, Never>?
+    private var frameCounts: [Int: Int] = [:]
 
     public init() {}
 
@@ -31,7 +33,8 @@ public final class SamplerEngine {
         guard !isRunning else { return }
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        // Play and record from the start, so beginning a recording never reconfigures playback.
+        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
         try session.setPreferredIOBufferDuration(0.005)
         try session.setActive(true)
         #endif
@@ -49,14 +52,40 @@ public final class SamplerEngine {
         self.core = core
         sourceNode = node
         isRunning = true
+        configurationChanges = Task { [weak self] in
+            // Route changes (headphones, a recording starting) stop the engine; bring it back.
+            for await _ in NotificationCenter.default.notifications(named: .AVAudioEngineConfigurationChange).map({ _ in () }) {
+                guard let self else { return }
+                if !self.engine.isRunning { try? self.engine.start() }
+            }
+        }
         pending.forEach { core.queue.push($0) }
         pending.removeAll()
     }
 
     public func load(_ buffer: SampleBuffer, slot: Int) {
         loaded.append(buffer)
+        frameCounts[slot] = buffer.frameCount
         let rate = sampleRate > 0 ? buffer.sampleRate / sampleRate : 1
         send(EngineCommand(kind: .loadSlot, slot: Int32(slot), samples: UnsafePointer(buffer.samples), frameCount: buffer.frameCount, rate: rate))
+    }
+
+    /// Applies a pad's playback settings to its slot.
+    public func configure(slot: Int, pad: Pad) {
+        guard let frameCount = frameCounts[slot] else { return }
+        let start = Int(min(pad.trimStart, pad.trimEnd) * Double(frameCount))
+        let end = Int(max(pad.trimStart, pad.trimEnd) * Double(frameCount))
+        let mode: UInt8 = switch pad.playMode {
+        case .oneShot: 0
+        case .gate: 1
+        case .loop: 2
+        }
+        send(EngineCommand(kind: .configureSlot, slot: Int32(slot), frameCount: end, rate: pad.pitchRatio, start: start, mode: mode, choke: Int32(pad.chokeGroup ?? 0)))
+    }
+
+    /// Tells the slot the pad was let go; gate and loop sounds stop.
+    public func release(slot: Int) {
+        send(EngineCommand(kind: .release, slot: Int32(slot)))
     }
 
     public func trigger(slot: Int, velocity: Float = 1) {
@@ -86,4 +115,5 @@ public final class SamplerEngine {
 
 public enum EngineError: Error {
     case unsupportedFormat
+    case noInput
 }

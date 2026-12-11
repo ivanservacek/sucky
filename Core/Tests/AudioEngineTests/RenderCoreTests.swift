@@ -72,6 +72,75 @@ import Testing
         #expect(render(core, frames: 64).allSatisfy { $0 == 0 })
     }
 
+    @Test func gateStopsOnReleaseButOneShotKeepsPlaying() {
+        let buffer = SampleBuffer(samples: [Float](repeating: 0.5, count: 48_000), sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        core.queue.push(EngineCommand(kind: .release, slot: 0))
+        _ = render(core, frames: 1024)
+        #expect(core.activeVoiceCount == 1)
+
+        core.queue.push(EngineCommand(kind: .configureSlot, slot: 0, frameCount: 48_000, rate: 1, start: 0, mode: 1))
+        core.queue.push(EngineCommand(kind: .release, slot: 0))
+        _ = render(core, frames: 1024)
+        #expect(core.activeVoiceCount == 0)
+    }
+
+    @Test func loopKeepsPlayingPastTheEndUntilReleased() {
+        let buffer = SampleBuffer(samples: [Float](repeating: 0.5, count: 100), sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        core.queue.push(EngineCommand(kind: .configureSlot, slot: 0, frameCount: 100, rate: 1, start: 0, mode: 2))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        let output = render(core, frames: 1000)
+        #expect((output.last ?? 0) > 0.4)
+        core.queue.push(EngineCommand(kind: .release, slot: 0))
+        _ = render(core, frames: 1000)
+        #expect(core.activeVoiceCount == 0)
+    }
+
+    @Test func trimAndPitchShortenPlayback() {
+        let buffer = SampleBuffer(samples: [Float](repeating: 0.5, count: 1000), sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        // Second half only, one octave up: 500 frames at double speed is 250 frames of output.
+        core.queue.push(EngineCommand(kind: .configureSlot, slot: 0, frameCount: 1000, rate: 2, start: 500, mode: 0))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        let output = render(core, frames: 400)
+        let sounding = output.filter { $0 > 0.1 }.count
+        #expect((245...255).contains(sounding))
+    }
+
+    @Test func chokeGroupCutsTheOtherPad() {
+        let buffer = SampleBuffer(samples: [Float](repeating: 0.5, count: 48_000), sampleRate: 48_000)
+        let core = makeCore(with: buffer)
+        core.queue.push(EngineCommand(kind: .loadSlot, slot: 1, samples: UnsafePointer(buffer.samples), frameCount: buffer.frameCount))
+        for slot in [Int32(0), 1] {
+            core.queue.push(EngineCommand(kind: .configureSlot, slot: slot, frameCount: 48_000, rate: 1, start: 0, mode: 0, choke: 1))
+        }
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        _ = render(core, frames: 64)
+        core.queue.push(EngineCommand(kind: .trigger, slot: 1, value: 1))
+        _ = render(core, frames: 1024)
+        #expect(core.activeVoiceCount == 1)
+    }
+
+    @Test func cleanerDropsLeadingSilenceAndRaisesLevel() {
+        let take = [Float](repeating: 0, count: 4800) + [Float](repeating: 0.1, count: 9600)
+        let cleaned = RecordingCleaner.clean(take, sampleRate: 48_000)
+        #expect(cleaned.count < 9600 + 200)
+        #expect(cleaned.count >= 9600)
+        let peak = cleaned.map { abs($0) }.max() ?? 0
+        #expect(peak > 0.7)
+        let tooShort = RecordingCleaner.clean([Float](repeating: 0.5, count: 100), sampleRate: 48_000)
+        #expect(tooShort.isEmpty)
+        let silent = RecordingCleaner.clean([Float](repeating: 0, count: 48_000), sampleRate: 48_000)
+        #expect(silent.isEmpty)
+    }
+
+    @Test func peaksSummarizeTheWaveform() {
+        let buffer = SampleBuffer(samples: [0, 0.5, 0, 0, -1, 0, 0, 0.25], sampleRate: 48_000)
+        #expect(buffer.peaks(count: 4) == [0.5, 0, 1, 0.25])
+    }
+
     @Test func queueKeepsOrderAndRefusesWhenFull() {
         let queue = CommandQueue(capacity: 4)
         for slot in 0..<4 {

@@ -3,7 +3,7 @@ import Synchronization
 /// One message from the UI to the render thread. Plain data only, so copying it never allocates.
 struct EngineCommand: BitwiseCopyable {
     enum Kind: UInt8, BitwiseCopyable {
-        case trigger, release, loadSlot, masterLevel, tone, stopAll
+        case trigger, release, loadSlot, configureSlot, masterLevel, tone, stopAll
     }
 
     var kind: Kind
@@ -12,6 +12,9 @@ struct EngineCommand: BitwiseCopyable {
     var samples: UnsafePointer<Float>?
     var frameCount: Int = 0
     var rate: Double = 1
+    var start: Int = 0
+    var mode: UInt8 = 0
+    var choke: Int32 = 0
 }
 
 /// Lock-free single-producer, single-consumer ring buffer.

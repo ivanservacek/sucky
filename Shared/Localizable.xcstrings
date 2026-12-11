@@ -411,6 +411,236 @@
           }
         }
       }
+    },
+    "Keep holding and make a sound": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drž a urob zvuk"
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofón"
+          }
+        }
+      }
+    },
+    "Allow it in Settings to record": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povoľ ho v Nastaveniach"
+          }
+        }
+      }
+    },
+    "No sound input found": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenašiel sa zvukový vstup"
+          }
+        }
+      }
+    },
+    "Too short. Hold the pad longer": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Príliš krátke. Podrž pad dlhšie"
+          }
+        }
+      }
+    },
+    "Rec %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahr %lld"
+          }
+        }
+      }
+    },
+    "Recorded": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahrané"
+          }
+        }
+      }
+    },
+    "Imported": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importované"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        }
+      }
+    },
+    "Could not read that file": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súbor sa nedá prečítať"
+          }
+        }
+      }
+    },
+    "Pad %lld is empty. Hold it to record": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pad %lld je prázdny. Podrž ho a nahraj"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Začiatok"
+          }
+        }
+      }
+    },
+    "End": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koniec"
+          }
+        }
+      }
+    },
+    "Pitch": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladenie"
+          }
+        }
+      }
+    },
+    "One shot": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raz"
+          }
+        }
+      }
+    },
+    "Hold": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Držať"
+          }
+        }
+      }
+    },
+    "Loop": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slučka"
+          }
+        }
+      }
+    },
+    "Choke": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choke"
+          }
+        }
+      }
+    },
+    "Cuts other choke pads": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preruší ostatné choke pady"
+          }
+        }
+      }
+    },
+    "Play mode": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim hrania"
+          }
+        }
+      }
+    },
+    "%lld semitones": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld poltónov"
+          }
+        }
+      }
+    },
+    "Waveform": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priebeh"
+          }
+        }
+      }
+    },
+    "Plays from %lld to %lld percent": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hrá od %lld do %lld percent"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
