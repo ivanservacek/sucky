@@ -15,7 +15,7 @@ struct PlayingSurface: View {
         UnitGrid(columns: 4) {
             Knob("Level", value: $state.level)
             Knob("Tempo", value: $state.tempoKnob)
-            Fader("Fader", value: $state.fader)
+            Fader(faderTitle, value: $state.faderValue)
                 .unitSpan(2)
 
             ForEach(GroupID.allCases) { group in
@@ -50,19 +50,72 @@ struct PlayingSurface: View {
                 state.undo()
             }
 
-            ForEach(state.pads) { pad in
-                DeviceKey(
-                    verbatim: String(pad.index + 1),
-                    caption: state.name(of: pad).map { Text(verbatim: $0) } ?? Text("Empty"),
-                    isLit: state.recordingPadIndex == pad.index || (state.showsMore && state.selectedPadIndex == pad.index)
-                ) {
-                    state.press(pad)
-                } onRelease: {
-                    state.release(pad)
-                }
+            switch state.mode {
+            case .pads: padKeys
+            case .keys: noteKeys
+            case .fx: effectKeys
             }
         }
         .onChange(of: state.level) { state.levelChanged() }
-        .onChange(of: state.fader) { _, value in state.turned(String(localized: "Fader"), to: value) }
+    }
+
+    /// The fader's printed label names what it moves for the selected group.
+    private var faderTitle: LocalizedStringResource {
+        switch state.faderTarget {
+        case .level: "Fader: level"
+        case .pitch: "Fader: pitch"
+        case .filter: "Fader: filter"
+        case .send: "Fader: FX send"
+        }
+    }
+
+    @ViewBuilder private var padKeys: some View {
+        ForEach(state.pads) { pad in
+            DeviceKey(
+                verbatim: String(pad.index + 1),
+                caption: state.name(of: pad).map { Text(verbatim: $0) } ?? Text("Empty"),
+                isLit: state.recordingPadIndex == pad.index || (state.showsMore && state.selectedPadIndex == pad.index)
+            ) {
+                state.press(pad)
+            } onRelease: {
+                state.release(pad)
+            }
+        }
+    }
+
+    /// Keys mode: twelve semitones of the pad touched last.
+    @ViewBuilder private var noteKeys: some View {
+        ForEach(0..<PadGroup.padCount, id: \.self) { semitones in
+            DeviceKey(verbatim: "+\(semitones)", caption: Text("Note")) {
+                state.pressKey(semitones)
+            } onRelease: {
+                state.releaseKey()
+            }
+        }
+    }
+
+    /// FX mode: five effects to hold, three switches, four send effects.
+    @ViewBuilder private var effectKeys: some View {
+        ForEach(PunchKind.allCases, id: \.self) { kind in
+            DeviceKey(verbatim: state.punchName(kind), caption: Text("Hold"), role: .dark, isLit: state.heldPunch == kind) {
+                state.holdPunch(kind)
+            } onRelease: {
+                state.releasePunch(kind)
+            }
+        }
+        DeviceKey("Duck", isLit: state.project.ducking) {
+            state.toggleDucking()
+        }
+        DeviceKey("Squash", isLit: state.project.compressor) {
+            state.toggleCompressor()
+        }
+        DeviceKey(verbatim: state.faderTargetName(state.faderTarget), caption: Text("Fader moves")) {
+            state.cycleFaderTarget()
+        }
+        ForEach(SendEffectKind.allCases, id: \.self) { kind in
+            DeviceKey(verbatim: state.sendEffectName(kind), caption: Text("Send effect"), isLit: state.project.sendEffect == kind) {
+                state.select(kind)
+            }
+        }
     }
 }

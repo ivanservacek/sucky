@@ -38,6 +38,19 @@ final class RenderCore: @unchecked Sendable {
 
     private static let tolerance = 1e-6
 
+    /// One mix bus: a pad group with its fader-controlled settings.
+    struct GroupState {
+        var level: Float = 1
+        var pitch: Double = 1
+        var send: Float = 0
+        var filterCoefficient: Float = 1
+        var filterState: Float = 0
+    }
+
+    static let groupCount = 4
+    /// Longest stretch rendered in one pass; larger requests are split.
+    private static let chunkSize = 1024
+
     let voiceCount: Int
     let slotCount: Int
     let queue: CommandQueue
@@ -49,6 +62,16 @@ final class RenderCore: @unchecked Sendable {
     private var masterLevel: Float = 0.8
     private var filterCoefficient: Float = 1
     private var filterState: Float = 0
+    private let groups: UnsafeMutablePointer<GroupState>
+    private let groupBuses: UnsafeMutablePointer<Float>
+    private var sendEffect: SendEffect
+    private var punch: PunchEffect
+    private var compressor: Compressor
+    private var compressorOn = false
+    private var duckingOn = false
+    private var duckEnvelope: Float = 0
+    private let duckAttack: Float
+    private let duckRelease: Float
 
     // Sequencer state, touched only by the render thread.
     private var events: UnsafePointer<SequenceEvent>?
@@ -81,11 +104,30 @@ final class RenderCore: @unchecked Sendable {
         voices.initialize(repeating: Voice(), count: voiceCount)
         slots = .allocate(capacity: slotCount)
         slots.initialize(repeating: Slot(), count: slotCount)
+        groups = .allocate(capacity: Self.groupCount)
+        groups.initialize(repeating: GroupState(), count: Self.groupCount)
+        groupBuses = .allocate(capacity: Self.groupCount * Self.chunkSize)
+        groupBuses.initialize(repeating: 0, count: Self.groupCount * Self.chunkSize)
+        sendEffect = SendEffect(sampleRate: configuration.sampleRate)
+        punch = PunchEffect(sampleRate: configuration.sampleRate)
+        compressor = Compressor(sampleRate: configuration.sampleRate)
+        duckAttack = 1 - expf(-1 / Float(0.003 * configuration.sampleRate))
+        duckRelease = 1 - expf(-1 / Float(0.15 * configuration.sampleRate))
+        updateEchoTime()
     }
 
     deinit {
         voices.deallocate()
         slots.deallocate()
+        groups.deallocate()
+        groupBuses.deallocate()
+        sendEffect.free()
+        punch.free()
+    }
+
+    /// Echoes repeat every dotted eighth note.
+    private func updateEchoTime() {
+        sendEffect.delayFrames = max(64, Int(72 / ticksPerFrame))
     }
 
     var activeVoiceCount: Int {
@@ -97,25 +139,61 @@ final class RenderCore: @unchecked Sendable {
         while let command = queue.pop() {
             apply(command)
         }
+        var offset = 0
+        while offset < frameCount {
+            let count = min(Self.chunkSize, frameCount - offset)
+            renderChunk(frameCount: count, left: left + offset, right: right + offset)
+            offset += count
+        }
+    }
+
+    private func renderChunk(frameCount: Int, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>) {
         for frame in 0..<frameCount {
             left[frame] = 0
         }
+        for index in 0..<(Self.groupCount * Self.chunkSize) {
+            groupBuses[index] = 0
+        }
         if isPlaying {
+            // The metronome click goes straight to the output, past the group buses.
             advanceSequencer(frameCount: frameCount, output: left)
         }
         for index in 0..<voiceCount where voices[index].isActive {
-            mix(voice: &voices[index], frameCount: frameCount, into: left)
+            let group = min(Self.groupCount - 1, Int(voices[index].slot) / 12)
+            mix(voice: &voices[index], frameCount: frameCount, pitch: groups[group].pitch, into: groupBuses + group * Self.chunkSize)
         }
         for frame in 0..<frameCount {
-            filterState += filterCoefficient * (left[frame] * masterLevel - filterState)
+            var dry = left[frame]
+            var send: Float = 0
+            for group in 0..<Self.groupCount {
+                groups[group].filterState += groups[group].filterCoefficient * (groupBuses[group * Self.chunkSize + frame] - groups[group].filterState)
+                var signal = groups[group].filterState * groups[group].level
+                if group == 0 {
+                    // Group A drives the ducking of the other three.
+                    let level = abs(signal)
+                    duckEnvelope += (level > duckEnvelope ? duckAttack : duckRelease) * (level - duckEnvelope)
+                } else if duckingOn {
+                    signal *= 1 - min(0.85, duckEnvelope * 2.5)
+                }
+                dry += signal
+                send += signal * groups[group].send
+            }
+            if send != 0 || sendEffect.kind != .drive {
+                dry += sendEffect.process(send)
+            }
+            filterState += filterCoefficient * (dry * masterLevel - filterState)
+            var output = punch.process(filterState)
+            if compressorOn {
+                output = compressor.process(output)
+            }
             // Soft clip so stacked voices saturate instead of wrapping.
-            let output = tanhf(filterState)
+            output = tanhf(output)
             left[frame] = output
             right[frame] = output
         }
     }
 
-    private func mix(voice: inout Voice, frameCount: Int, into output: UnsafeMutablePointer<Float>) {
+    private func mix(voice: inout Voice, frameCount: Int, pitch: Double, into output: UnsafeMutablePointer<Float>) {
         let slot = slots[Int(voice.slot)]
         guard let samples = slot.samples, slot.end - slot.start > 1 else {
             voice.isActive = false
@@ -123,7 +201,11 @@ final class RenderCore: @unchecked Sendable {
         }
         let firstFrame = Double(slot.start)
         let lastFrame = Double(slot.end - 1)
-        let firstOutputFrame = min(frameCount, Int(voice.delay))
+        if Int(voice.delay) >= frameCount {
+            voice.delay -= Int32(frameCount)
+            return
+        }
+        let firstOutputFrame = Int(voice.delay)
         voice.delay = 0
         for frame in firstOutputFrame..<frameCount {
             if voice.position >= lastFrame {
@@ -137,7 +219,7 @@ final class RenderCore: @unchecked Sendable {
             let fraction = Float(voice.position - Double(index))
             let sample = samples[index] + (samples[index + 1] - samples[index]) * fraction
             output[frame] += sample * voice.gain * voice.fade
-            voice.position += voice.rate
+            voice.position += voice.rate * pitch
             if voice.isReleasing {
                 voice.fade -= fadeStep
                 if voice.fade <= 0 {
@@ -153,7 +235,7 @@ final class RenderCore: @unchecked Sendable {
         switch command.kind {
         case .trigger:
             guard slotIndex >= 0, slotIndex < slotCount, slots[slotIndex].samples != nil else { return }
-            startVoice(slot: command.slot, velocity: command.value, delay: 0)
+            startVoice(slot: command.slot, velocity: command.value, delay: 0, pitch: command.rate)
         case .release:
             // One-shots ignore the finger lifting.
             guard slotIndex >= 0, slotIndex < slotCount, slots[slotIndex].mode != 0 else { return }
@@ -201,6 +283,27 @@ final class RenderCore: @unchecked Sendable {
         case .tempo:
             // 96 ticks per beat.
             ticksPerFrame = command.rate * 96 / 60 / sampleRate
+            updateEchoTime()
+        case .group:
+            guard slotIndex >= 0, slotIndex < Self.groupCount else { return }
+            groups[slotIndex].level = command.value
+            groups[slotIndex].send = command.value2
+            groups[slotIndex].pitch = command.rate
+            // Fully open bypasses the filter; below that the cutoff falls on a musical scale.
+            let amount = min(1, max(0, command.value3))
+            let cutoff = 150 * powf(130, amount)
+            groups[slotIndex].filterCoefficient = amount >= 0.999 ? 1 : min(1, 1 - expf(-2 * .pi * cutoff / Float(sampleRate)))
+        case .sendEffect:
+            sendEffect.kind = SendEffect.Kind(rawValue: command.mode) ?? .delay
+        case .punch:
+            let kind = PunchEffect.Kind(rawValue: command.mode) ?? .none
+            // Stutter repeats a sixteenth note, loop repeat a whole beat.
+            let ticks: Double = kind == .loopRepeat ? 96 : 24
+            punch.engage(kind, loopFrames: Int(ticks / ticksPerFrame))
+        case .ducking:
+            duckingOn = command.mode != 0
+        case .compressor:
+            compressorOn = command.mode != 0
         case .metronome:
             metronomeOn = command.mode != 0
         case .stopAll:
@@ -210,7 +313,7 @@ final class RenderCore: @unchecked Sendable {
         }
     }
 
-    private func startVoice(slot: Int32, velocity: Float, delay: Int32) {
+    private func startVoice(slot: Int32, velocity: Float, delay: Int32, pitch: Double = 1) {
         let slotIndex = Int(slot)
         guard slotIndex >= 0, slotIndex < slotCount, slots[slotIndex].samples != nil else { return }
         fadeOut(slot: slot)
@@ -226,7 +329,7 @@ final class RenderCore: @unchecked Sendable {
             isActive: true,
             slot: slot,
             position: Double(slots[slotIndex].start),
-            rate: slots[slotIndex].rate * slots[slotIndex].pitch,
+            rate: slots[slotIndex].rate * slots[slotIndex].pitch * pitch,
             gain: velocity,
             age: clock,
             delay: delay

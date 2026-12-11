@@ -1,5 +1,10 @@
 import Foundation
 
+/// The effect all groups can send into.
+public enum SendEffectKind: String, Codable, Sendable, CaseIterable {
+    case delay, reverb, drive, chorus
+}
+
 /// The root of everything the user makes. One project is one document.
 public struct Project: Codable, Sendable, Hashable, Identifiable {
     public static let defaultTempo = 120.0
@@ -12,6 +17,27 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
     public var samples: [Sample]
     public var patterns: [Pattern]
     public var scenes: [SongScene]
+    public var sendEffect: SendEffectKind
+    /// Group A turns the other groups down while it plays.
+    public var ducking: Bool
+    public var compressor: Bool
+
+    /// Projects saved before effects existed open with the defaults.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try container.decode(UUID.self, forKey: .id),
+            name: try container.decode(String.self, forKey: .name),
+            tempo: try container.decode(Double.self, forKey: .tempo),
+            groups: try container.decode([PadGroup].self, forKey: .groups),
+            samples: try container.decode([Sample].self, forKey: .samples),
+            patterns: try container.decode([Pattern].self, forKey: .patterns),
+            scenes: try container.decode([SongScene].self, forKey: .scenes),
+            sendEffect: try container.decodeIfPresent(SendEffectKind.self, forKey: .sendEffect) ?? .delay,
+            ducking: try container.decodeIfPresent(Bool.self, forKey: .ducking) ?? false,
+            compressor: try container.decodeIfPresent(Bool.self, forKey: .compressor) ?? true
+        )
+    }
 
     public init(
         id: UUID = UUID(),
@@ -20,7 +46,10 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
         groups: [PadGroup] = GroupID.allCases.map(PadGroup.empty),
         samples: [Sample] = [],
         patterns: [Pattern] = [],
-        scenes: [SongScene] = []
+        scenes: [SongScene] = [],
+        sendEffect: SendEffectKind = .delay,
+        ducking: Bool = false,
+        compressor: Bool = true
     ) {
         self.id = id
         self.name = name
@@ -29,6 +58,9 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
         self.samples = samples
         self.patterns = patterns
         self.scenes = scenes
+        self.sendEffect = sendEffect
+        self.ducking = ducking
+        self.compressor = compressor
     }
 
     public func group(_ id: GroupID) -> PadGroup? {

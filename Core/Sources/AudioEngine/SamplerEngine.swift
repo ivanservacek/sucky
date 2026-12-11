@@ -97,8 +97,35 @@ public final class SamplerEngine {
         send(EngineCommand(kind: .release, slot: Int32(slot)))
     }
 
-    public func trigger(slot: Int, velocity: Float = 1) {
-        send(EngineCommand(kind: .trigger, slot: Int32(slot), value: velocity))
+    /// - Parameter pitchRatio: Extra playback speed for this hit only, used by keys mode.
+    public func trigger(slot: Int, velocity: Float = 1, pitchRatio: Double = 1) {
+        send(EngineCommand(kind: .trigger, slot: Int32(slot), value: velocity, rate: pitchRatio))
+    }
+
+    // MARK: Mixer and effects
+
+    /// Sets one group's bus. `filter` runs from 0 (closed) to 1 (open).
+    public func setGroup(_ index: Int, level: Double, pitchRatio: Double, filter: Double, send: Double) {
+        self.send(EngineCommand(kind: .group, slot: Int32(index), value: Float(level), value2: Float(send), value3: Float(filter), rate: pitchRatio))
+    }
+
+    /// 0 delay, 1 reverb, 2 drive, 3 chorus.
+    public func setSendEffect(_ index: Int) {
+        send(EngineCommand(kind: .sendEffect, mode: UInt8(clamping: index)))
+    }
+
+    /// Holds a punch-in effect on the whole mix: 1 stutter, 2 loop repeat, 3 filter sweep,
+    /// 4 tape stop, 5 pitch dive. Nil lets go.
+    public func setPunch(_ index: Int?) {
+        send(EngineCommand(kind: .punch, mode: UInt8(clamping: index ?? 0)))
+    }
+
+    public func setDucking(_ isOn: Bool) {
+        send(EngineCommand(kind: .ducking, mode: isOn ? 1 : 0))
+    }
+
+    public func setCompressor(_ isOn: Bool) {
+        send(EngineCommand(kind: .compressor, mode: isOn ? 1 : 0))
     }
 
     public func setMasterLevel(_ level: Double) {

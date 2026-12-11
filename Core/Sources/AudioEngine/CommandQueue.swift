@@ -5,11 +5,14 @@ struct EngineCommand: BitwiseCopyable {
     enum Kind: UInt8, BitwiseCopyable {
         case trigger, release, loadSlot, configureSlot, masterLevel, tone, stopAll
         case setPattern, play, stop, tempo, metronome
+        case group, sendEffect, punch, ducking, compressor
     }
 
     var kind: Kind
     var slot: Int32 = 0
     var value: Float = 0
+    var value2: Float = 0
+    var value3: Float = 0
     var samples: UnsafePointer<Float>?
     var frameCount: Int = 0
     var rate: Double = 1

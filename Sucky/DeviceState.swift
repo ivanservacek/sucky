@@ -6,6 +6,11 @@ import Sequencer
 import Storage
 import SwiftUI
 
+/// Effects held live in FX mode. Raw values match the engine's numbering.
+enum PunchKind: Int, CaseIterable {
+    case stutter = 1, loopRepeat, sweep, tapeStop, dive
+}
+
 /// On the Mac a system framework also declares `Pattern`; in this app the name always means ours.
 typealias Pattern = Model.Pattern
 
@@ -30,7 +35,8 @@ final class DeviceState {
     var swing = 0.0
     private(set) var metronomeOn = true
     private var history = UndoStack<Project>()
-    var fader = 0.7
+    /// The punch-in effect a finger is holding right now, if any.
+    private(set) var heldPunch: PunchKind?
     /// The pad the editor works on: the one touched last.
     private(set) var selectedPadIndex = 0
     private(set) var isSampling = false
@@ -42,6 +48,7 @@ final class DeviceState {
     private var recordingCount = 0
     private var savedFiles: Set<String> = []
     private var pendingSave: Task<Void, Never>?
+    private var lastContinuousEdit: (key: String, time: Date)?
     private(set) var touchedTitle = String(localized: "Ready")
     private(set) var touchedValue = String(localized: "Tap any pad")
 
@@ -169,6 +176,7 @@ final class DeviceState {
     var tempoKnob: Double {
         get { (project.tempo - 60) / 140 }
         set {
+            checkpoint(continuous: "tempo")
             project.tempo = (60 + newValue * 140).rounded()
             engine.setTempo(project.tempo)
             scheduleSave()
@@ -246,7 +254,124 @@ final class DeviceState {
             }
         }
         engine.setTempo(project.tempo)
+        pushMixer()
         sendPattern()
+    }
+
+    /// Records an undo step for a continuous control once per gesture, not once per movement.
+    private func checkpoint(continuous key: String) {
+        let now = Date.now
+        if let last = lastContinuousEdit, last.key == key, now.timeIntervalSince(last.time) < 1 {
+            lastContinuousEdit = (key, now)
+            return
+        }
+        lastContinuousEdit = (key, now)
+        history.record(project)
+    }
+
+    // MARK: Mixer and effects
+
+    private var selectedGroupIndex: Int {
+        project.groups.firstIndex { $0.id == selectedGroup } ?? 0
+    }
+
+    var faderTarget: FaderTarget {
+        project.groups[selectedGroupIndex].faderTarget
+    }
+
+    /// The one fader: it moves whatever the selected group has assigned to it.
+    var faderValue: Double {
+        get { project.groups[selectedGroupIndex][faderTarget] }
+        set {
+            checkpoint(continuous: "fader")
+            project.groups[selectedGroupIndex][faderTarget] = newValue
+            pushMixer()
+            scheduleSave()
+            say(String(localized: "Group \(selectedGroup.label)"), "\(faderTargetName(faderTarget)) \(newValue.formatted(.percent.precision(.fractionLength(0))))")
+        }
+    }
+
+    func faderTargetName(_ target: FaderTarget) -> String {
+        switch target {
+        case .level: String(localized: "Level")
+        case .pitch: String(localized: "Pitch")
+        case .filter: String(localized: "Filter")
+        case .send: String(localized: "FX send")
+        }
+    }
+
+    func cycleFaderTarget() {
+        let all = FaderTarget.allCases
+        let next = all[((all.firstIndex(of: faderTarget) ?? 0) + 1) % all.count]
+        history.record(project)
+        project.groups[selectedGroupIndex].faderTarget = next
+        scheduleSave()
+        say(String(localized: "Fader moves"), faderTargetName(next))
+    }
+
+    func sendEffectName(_ kind: SendEffectKind) -> String {
+        switch kind {
+        case .delay: String(localized: "Delay")
+        case .reverb: String(localized: "Reverb")
+        case .drive: String(localized: "Drive")
+        case .chorus: String(localized: "Chorus")
+        }
+    }
+
+    func select(_ kind: SendEffectKind) {
+        history.record(project)
+        project.sendEffect = kind
+        pushMixer()
+        scheduleSave()
+        say(String(localized: "Send effect"), sendEffectName(kind))
+    }
+
+    func toggleDucking() {
+        history.record(project)
+        project.ducking.toggle()
+        pushMixer()
+        scheduleSave()
+        say(String(localized: "Duck"), project.ducking ? String(localized: "Group A pushes the others down") : String(localized: "Off"))
+    }
+
+    func toggleCompressor() {
+        history.record(project)
+        project.compressor.toggle()
+        pushMixer()
+        scheduleSave()
+        say(String(localized: "Squash"), project.compressor ? String(localized: "On") : String(localized: "Off"))
+    }
+
+    func punchName(_ kind: PunchKind) -> String {
+        switch kind {
+        case .stutter: String(localized: "Stutter")
+        case .loopRepeat: String(localized: "Repeat")
+        case .sweep: String(localized: "Sweep")
+        case .tapeStop: String(localized: "Tape stop")
+        case .dive: String(localized: "Dive")
+        }
+    }
+
+    func holdPunch(_ kind: PunchKind) {
+        heldPunch = kind
+        engine.setPunch(kind.rawValue)
+        say(punchName(kind), String(localized: "Let go to stop"))
+    }
+
+    func releasePunch(_ kind: PunchKind) {
+        guard heldPunch == kind else { return }
+        heldPunch = nil
+        engine.setPunch(nil)
+        say(punchName(kind), String(localized: "Off"))
+    }
+
+    private func pushMixer() {
+        for (index, group) in project.groups.enumerated() {
+            engine.setGroup(index, level: group.level, pitchRatio: group.pitchRatio, filter: group.filter, send: group.send)
+        }
+        engine.setSendEffect(SendEffectKind.allCases.firstIndex(of: project.sendEffect) ?? 0)
+        engine.setDucking(project.ducking)
+        engine.setCompressor(project.compressor)
     }
 
     // MARK: Pads
@@ -270,6 +395,21 @@ final class DeviceState {
         say(String(localized: "Pad \(pad.index + 1)"), name(of: pad) ?? "")
     }
 
+    /// Keys mode: plays the selected pad's sound `semitones` above its own pitch.
+    func pressKey(_ semitones: Int) {
+        guard let pad = selectedPad, !pad.isEmpty else {
+            say(String(localized: "Keys"), String(localized: "Tap a pad with a sound first"))
+            return
+        }
+        engine.trigger(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index), pitchRatio: pow(2, Double(semitones) / 12))
+        say(name(of: pad) ?? "", String(localized: "\(semitones) semitones up"))
+    }
+
+    func releaseKey() {
+        guard let pad = selectedPad else { return }
+        engine.release(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index))
+    }
+
     func release(_ pad: Pad) {
         if recordingPadIndex == pad.index {
             finishRecording(into: pad)
@@ -280,7 +420,7 @@ final class DeviceState {
 
     /// Changes the selected pad and pushes its settings to the engine.
     func editSelectedPad(_ title: String, _ value: String, undoable: Bool = false, _ change: (inout Pad) -> Void) {
-        if undoable { history.record(project) }
+        if undoable { history.record(project) } else { checkpoint(continuous: title) }
         guard let groupIndex = project.groups.firstIndex(where: { $0.id == selectedGroup }),
               let padIndex = project.groups[groupIndex].pads.firstIndex(where: { $0.index == selectedPadIndex })
         else { return }
@@ -372,8 +512,8 @@ final class DeviceState {
         self.mode = mode
         switch mode {
         case .pads: say(String(localized: "Pads"), String(localized: "One sound per pad"))
-        case .keys: say(String(localized: "Keys"), String(localized: "Play one sound as notes"))
-        case .fx: say(String(localized: "FX"), String(localized: "Hold a pad for an effect"))
+        case .keys: say(String(localized: "Keys"), String(localized: "The last pad plays as notes"))
+        case .fx: say(String(localized: "FX"), String(localized: "Hold a key for an effect"))
         }
     }
 

@@ -51,3 +51,30 @@ import Testing
         #expect(project.sample(firstPad?.sampleID)?.name == "Kick")
     }
 }
+
+@Suite struct MixerModelTests {
+    @Test func faderSubscriptReadsWritesAndClamps() {
+        var group = PadGroup.empty(.a)
+        group[.send] = 0.4
+        group[.level] = 3
+        #expect(group.send == 0.4)
+        #expect(group.level == 1)
+        #expect(group[.filter] == 1)
+        #expect(group.pitchRatio == 1)
+        group[.pitch] = 1
+        #expect(group.pitchRatio == 2)
+    }
+
+    @Test func projectsSavedBeforeTheMixerStillOpen() throws {
+        let old = """
+        {"id":"7B0E2F4C-3B9E-4B43-9B0D-0B3F4C2D1E5A","name":"Old","tempo":96,"samples":[],"patterns":[],"scenes":[],
+         "groups":[{"id":"a","pads":[]}]}
+        """
+        let project = try JSONDecoder().decode(Project.self, from: Data(old.utf8))
+        #expect(project.tempo == 96)
+        #expect(project.sendEffect == .delay)
+        #expect(project.compressor)
+        #expect(project.groups.first?.level == 0.8)
+        #expect(project.groups.first?.faderTarget == .level)
+    }
+}

@@ -1,3 +1,4 @@
+import Foundation
 import Model
 import Sequencer
 import Testing
@@ -17,7 +18,15 @@ import Testing
         return left
     }
 
+    /// The core reads sample memory through raw pointers, so the test must keep the buffers alive.
+    private final class Keeper {
+        var buffers: [SampleBuffer] = []
+    }
+
+    private let keeper = Keeper()
+
     private func makeCore(with buffer: SampleBuffer) -> RenderCore {
+        keeper.buffers.append(buffer)
         let core = RenderCore(configuration: .default, slotCount: 48)
         core.queue.push(EngineCommand(kind: .loadSlot, slot: 0, samples: UnsafePointer(buffer.samples), frameCount: buffer.frameCount))
         core.queue.push(EngineCommand(kind: .masterLevel, value: 1))
@@ -183,6 +192,114 @@ import Testing
         let afterStop = render(core, frames: 48_000)
         #expect(afterStop.allSatisfy { $0 == 0 })
         #expect(core.playheadTick.load(ordering: .relaxed) == Int.min)
+    }
+
+    private func dc(_ value: Float, frames: Int = 96_000) -> SampleBuffer {
+        SampleBuffer(samples: [Float](repeating: value, count: frames), sampleRate: 48_000)
+    }
+
+    @Test func groupLevelAndPitchShapeTheBus() {
+        let core = makeCore(with: dc(0.5, frames: 1000))
+        core.queue.push(EngineCommand(kind: .group, slot: 0, value: 0.5, value3: 1, rate: 2))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        let output = render(core, frames: 1000)
+        #expect(abs(output[10] - tanhf(0.25)) < 0.001)
+        // Double speed: the thousand-frame sample lasts five hundred frames.
+        #expect(output[600] == 0)
+    }
+
+    @Test func delaySendEchoesADottedEighthLater() {
+        let core = makeCore(with: SampleBuffer(samples: [1, 0, 0, 0], sampleRate: 48_000))
+        core.queue.push(EngineCommand(kind: .tempo, rate: 120))
+        core.queue.push(EngineCommand(kind: .group, slot: 0, value: 1, value2: 1, value3: 1, rate: 1))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        let output = render(core, frames: 40_000)
+        // 72 ticks at 250 frames per tick.
+        #expect(output[18_000] > 0.5)
+        let between = output[100..<17_900].map { abs($0) }.max() ?? 1
+        #expect(between < 0.001)
+        #expect(output[36_000] > 0.05)
+    }
+
+    @Test(arguments: [UInt8(1), 2, 3])
+    func otherSendEffectsAddSignalAndStayFinite(kind: UInt8) {
+        func output(send: Float) -> [Float] {
+            let core = makeCore(with: SampleBuffer(samples: [0.5, -0.5, 0.25, 0], sampleRate: 48_000))
+            core.queue.push(EngineCommand(kind: .sendEffect, mode: kind))
+            core.queue.push(EngineCommand(kind: .group, slot: 0, value: 1, value2: send, value3: 1, rate: 1))
+            core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+            return render(core, frames: 20_000)
+        }
+        let dry = output(send: 0)
+        let wet = output(send: 1)
+        let difference = zip(dry, wet).reduce(Float(0)) { $0 + abs($1.0 - $1.1) }
+        let finite = wet.allSatisfy { $0.isFinite }
+        #expect(finite)
+        #expect(difference > 0.05)
+    }
+
+    @Test func stutterKeepsRepeatingAfterTheSoundEndsAndLetsGoCleanly() {
+        let core = makeCore(with: dc(0.5, frames: 12_000))
+        core.queue.push(EngineCommand(kind: .tempo, rate: 120))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        _ = render(core, frames: 8000)
+        core.queue.push(EngineCommand(kind: .punch, mode: 1))
+        let held = render(core, frames: 30_000)
+        #expect((held.last ?? 0) > 0.3)
+        core.queue.push(EngineCommand(kind: .punch, mode: 0))
+        let released = render(core, frames: 2048)
+        #expect(released.last == 0)
+    }
+
+    @Test func tapeStopSlowsToSilenceWhileTheSoundContinues() {
+        let core = makeCore(with: dc(0.5))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        _ = render(core, frames: 4800)
+        core.queue.push(EngineCommand(kind: .punch, mode: 4))
+        let output = render(core, frames: 72_000)
+        #expect(abs(output.last ?? 1) < 0.001)
+        #expect(core.activeVoiceCount == 1)
+    }
+
+    @Test func duckingTurnsOtherGroupsDownWhileGroupAPlays() {
+        func level(ducking: Bool) -> Float {
+            let core = makeCore(with: dc(0.4))
+            let quiet = dc(0.2)
+            keeper.buffers.append(quiet)
+            core.queue.push(EngineCommand(kind: .loadSlot, slot: 12, samples: UnsafePointer(quiet.samples), frameCount: quiet.frameCount))
+            // Group A is silenced after the detector, so only group B is heard.
+            core.queue.push(EngineCommand(kind: .ducking, mode: ducking ? 1 : 0))
+            core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+            core.queue.push(EngineCommand(kind: .trigger, slot: 12, value: 1))
+            return render(core, frames: 9600).last ?? 0
+        }
+        #expect(level(ducking: true) < level(ducking: false) - 0.1)
+    }
+
+    @Test func compressorTurnsLoudSignalsDown() {
+        func level(compressed: Bool) -> Float {
+            let core = makeCore(with: dc(0.9))
+            core.queue.push(EngineCommand(kind: .compressor, mode: compressed ? 1 : 0))
+            core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+            return render(core, frames: 9600).last ?? 0
+        }
+        #expect(level(compressed: true) < level(compressed: false) - 0.03)
+    }
+
+    @Test func keysModePitchPlaysTheSamplePitchedForOneHit() {
+        let core = makeCore(with: dc(0.5, frames: 1000))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1, rate: 2))
+        let output = render(core, frames: 1000)
+        #expect(output[400] > 0.4)
+        #expect(output[600] == 0)
+    }
+
+    @Test func blocksLargerThanOneChunkRenderCompletely() {
+        let core = makeCore(with: dc(0.5, frames: 8000))
+        core.queue.push(EngineCommand(kind: .trigger, slot: 0, value: 1))
+        let output = render(core, frames: 5000)
+        let sounding = output.allSatisfy { $0 > 0.4 }
+        #expect(sounding)
     }
 
     @Test func queueKeepsOrderAndRefusesWhenFull() {
