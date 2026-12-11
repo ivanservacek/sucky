@@ -12,6 +12,8 @@ public struct EngineConfiguration: Sendable, Hashable {
         self.channelCount = channelCount
     }
 
+    public static let `default` = EngineConfiguration()
+
     /// Total number of pads the engine must be able to address.
     public var padCount: Int { GroupID.allCases.count * PadGroup.padCount }
 }

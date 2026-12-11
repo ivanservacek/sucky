@@ -114,7 +114,7 @@ public struct DeviceKey: View {
     private func fill(_ palette: Palette) -> Color {
         switch role {
         case .standard: palette.key
-        case .dark: palette.ink
+        case .dark: palette.strongKey
         case .accent: palette.accent
         }
     }
@@ -122,7 +122,7 @@ public struct DeviceKey: View {
     private func ink(_ palette: Palette) -> Color {
         switch role {
         case .standard: palette.ink
-        case .dark: palette.key
+        case .dark: palette.strongKeyInk
         case .accent: palette.display
         }
     }

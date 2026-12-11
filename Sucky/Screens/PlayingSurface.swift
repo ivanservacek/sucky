@@ -34,7 +34,7 @@ struct PlayingSurface: View {
                 state.toggleMore()
             }
 
-            DeviceKey("Play", symbol: state.isPlaying ? "stop.fill" : "play.fill", role: .dark, isLit: state.isPlaying) {
+            DeviceKey(state.isPlaying ? "Stop" : "Play", symbol: state.isPlaying ? "stop.fill" : "play.fill", role: .dark, isLit: state.isPlaying) {
                 state.togglePlay()
             }
             DeviceKey("Record", symbol: "circle.fill", role: .accent, isLit: state.isRecording) {
@@ -56,8 +56,8 @@ struct PlayingSurface: View {
                 }
             }
         }
-        .onChange(of: state.level) { _, value in state.turned(String(localized: "Level"), to: value) }
-        .onChange(of: state.tone) { _, value in state.turned(String(localized: "Tone"), to: value) }
+        .onChange(of: state.level) { state.levelChanged() }
+        .onChange(of: state.tone) { state.toneChanged() }
         .onChange(of: state.fader) { _, value in state.turned(String(localized: "Fader"), to: value) }
     }
 }

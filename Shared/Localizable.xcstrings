@@ -381,6 +381,36 @@
           }
         }
       }
+    },
+    "Audio": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvuk"
+          }
+        }
+      }
+    },
+    "Could not start sound": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvuk sa nepodarilo spustiť"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

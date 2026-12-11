@@ -8,6 +8,7 @@ struct SuckyApp: App {
         WindowGroup {
             MainScreen()
                 .environment(state)
+                .task { await state.startAudio() }
                 #if os(macOS)
                 .frame(minWidth: 420, minHeight: 620)
                 #endif

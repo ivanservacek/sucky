@@ -1,3 +1,4 @@
+import AudioEngine
 import DesignSystem
 import Model
 import Observation
@@ -19,8 +20,9 @@ final class DeviceState {
     var isRecording = false
     var showsMore = false
     var level = 0.8
-    var tone = 0.5
+    var tone = 1.0
     var fader = 0.7
+    private let engine = SamplerEngine()
     private(set) var touchedTitle = String(localized: "Ready")
     private(set) var touchedValue = String(localized: "Tap any pad")
 
@@ -48,7 +50,50 @@ final class DeviceState {
         touchedValue = value
     }
 
+    /// Starts the audio graph and loads the factory sounds. Safe to call more than once.
+    func startAudio() async {
+        guard !engine.isRunning else { return }
+        do {
+            try engine.start()
+        } catch {
+            say(String(localized: "Audio"), String(localized: "Could not start sound"))
+            return
+        }
+        engine.setMasterLevel(level)
+        engine.setTone(tone)
+        let buffers = await Self.renderFactoryKit(sampleRate: engine.sampleRate)
+        for group in project.groups {
+            for pad in group.pads {
+                guard let fileName = project.sample(pad.sampleID)?.fileName, let buffer = buffers[fileName] else { continue }
+                engine.load(buffer, slot: SamplerEngine.slot(group: group.id, pad: pad.index))
+            }
+        }
+    }
+
+    /// Synthesizes the kit away from the main actor so launch stays responsive.
+    @concurrent
+    private nonisolated static func renderFactoryKit(sampleRate: Double) async -> [String: SampleBuffer] {
+        var buffers: [String: SampleBuffer] = [:]
+        for voice in FactoryKit.Voice.allCases {
+            buffers[voice.fileName] = SampleBuffer(samples: FactorySynth.render(voice, sampleRate: sampleRate), sampleRate: sampleRate)
+        }
+        return buffers
+    }
+
+    func levelChanged() {
+        engine.setMasterLevel(level)
+        turned(String(localized: "Level"), to: level)
+    }
+
+    func toneChanged() {
+        engine.setTone(tone)
+        turned(String(localized: "Tone"), to: tone)
+    }
+
     func press(_ pad: Pad) {
+        if !pad.isEmpty {
+            engine.trigger(slot: SamplerEngine.slot(group: selectedGroup, pad: pad.index))
+        }
         say(
             String(localized: "Pad \(pad.index + 1)"),
             name(of: pad) ?? String(localized: "Hold to record")
