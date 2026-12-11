@@ -4,7 +4,11 @@ import UniformTypeIdentifiers
 
 /// The whole device: display on one part of the body, playing surface on the other.
 struct MainScreen: View {
+    /// Twelve keys of a hardware keyboard laid out like the pads: three rows of four.
+    private static let padKeys: [Character] = Array("1234qwerasdf")
+
     @Environment(DeviceState.self) private var state
+    @FocusState private var hasKeyboardFocus: Bool
 
     var body: some View {
         @Bindable var state = state
@@ -20,6 +24,7 @@ struct MainScreen: View {
                         case .sound: PadEditorPanel()
                         case .steps: StepKeysPanel()
                         case .track: TrackToolsPanel()
+                        case .midi: MidiPanel()
                         }
                     } else if state.isAmbient {
                         AmbientLayersPanel()
@@ -33,6 +38,23 @@ struct MainScreen: View {
             PlayingSurface()
         }
         .environment(\.colorway, state.colorway)
+        .focusable()
+        .focusEffectDisabled()
+        .focused($hasKeyboardFocus)
+        .onAppear { hasKeyboardFocus = true }
+        .onKeyPress(phases: [.down, .up]) { press in
+            guard press.modifiers.isEmpty,
+                  let character = press.characters.lowercased().first,
+                  let index = Self.padKeys.firstIndex(of: character),
+                  state.pads.indices.contains(index)
+            else { return .ignored }
+            if press.phase == .down {
+                state.press(state.pads[index])
+            } else {
+                state.release(state.pads[index])
+            }
+            return .handled
+        }
         .fileImporter(isPresented: $state.showsImporter, allowedContentTypes: [.audio]) { result in
             if case .success(let url) = result {
                 state.importSample(from: url)
@@ -121,4 +143,8 @@ private struct MainScreenPreview: View {
 #Preview("Track, Duo half-folded", traits: .fixedLayout(width: 700, height: 760)) {
     MainScreenPreview(more: 3)
         .environment(\.simulatedFold, .horizontal)
+}
+
+#Preview("MIDI, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
+    MainScreenPreview(more: 4)
 }

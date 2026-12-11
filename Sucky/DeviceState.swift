@@ -24,7 +24,12 @@ final class DeviceState {
 
     /// What the MORE key shows; each press moves to the next page, then closes.
     enum MorePage {
-        case sound, steps, track
+        case sound, steps, track, midi
+    }
+
+    /// On-screen controls a MIDI knob can be taught to move.
+    enum LearnTarget: String, CaseIterable {
+        case level, tempo, fader, swing
     }
 
     var project = FactoryKit.project(name: String(localized: "First Beat"))
@@ -51,7 +56,14 @@ final class DeviceState {
     private(set) var selectedPadIndex = 0
     private(set) var isSampling = false
     private(set) var recordingPadIndex: Int?
-    private let engine = SamplerEngine()
+    let engine = SamplerEngine()
+    var midi: MidiInput?
+    var midiSourceCount = 0
+    /// LEARN is lit: the next on-screen knob touched and the next MIDI knob moved get tied together.
+    var isLearning = false
+    var learnTarget: LearnTarget?
+    /// MIDI controller number to the control it moves.
+    var controlMap: [Int: LearnTarget] = [:]
     private let recorder = SampleRecorder()
     private var buffers: [Sample.ID: SampleBuffer] = [:]
     private var peaks: [Sample.ID: [Float]] = [:]
@@ -174,6 +186,7 @@ final class DeviceState {
     func levelChanged() {
         engine.setMasterLevel(level)
         turned(String(localized: "Level"), to: level)
+        touched(.level)
     }
 
     // MARK: Sequencer
@@ -197,12 +210,14 @@ final class DeviceState {
             engine.setTempo(project.tempo)
             scheduleSave()
             say(String(localized: "Tempo"), String(localized: "\(Int(project.tempo)) beats per minute"))
+            touched(.tempo)
         }
     }
 
     func swingChanged() {
         sendPattern()
         turned(String(localized: "Swing"), to: swing)
+        touched(.swing)
     }
 
     func toggleMetronome() {
@@ -364,7 +379,7 @@ final class DeviceState {
     }
 
     /// Writes a pad hit into the pattern at the nearest sixteenth.
-    private func recordNote(_ pad: Pad) {
+    func recordNote(_ pad: Pad, velocity: Double = 1) {
         guard let tick = engine.playheadTick, tick >= 0 else { return }
         history.record(project)
         var pattern = selectedPattern
@@ -372,7 +387,7 @@ final class DeviceState {
         let period = pattern.steps(forPad: pad.index) * Pattern.ticksPerStep
         let local = tick % period
         let snapped = Quantize.snap(tick: local, length: period)
-        pattern.add(Note(tick: snapped, pad: pad.index))
+        pattern.add(Note(tick: snapped, pad: pad.index, velocity: velocity))
         project.editPattern(for: selectedGroup) { $0 = pattern }
         let slot = SamplerEngine.slot(group: selectedGroup, pad: pad.index)
         // A note snapped forward is still ahead of the playhead and would sound twice.
@@ -428,6 +443,7 @@ final class DeviceState {
             pushMixer()
             scheduleSave()
             say(String(localized: "Group \(selectedGroup.label)"), "\(faderTargetName(faderTarget)) \(newValue.formatted(.percent.precision(.fractionLength(0))))")
+            touched(.fader)
         }
     }
 
@@ -900,8 +916,12 @@ final class DeviceState {
             say(title, String(localized: "Steps. Tap again for track"))
         case .steps:
             morePage = .track
-            say(title, String(localized: "Track. Tap again to close"))
+            say(title, String(localized: "Track. Tap again for MIDI"))
         case .track:
+            morePage = .midi
+            say(title, String(localized: "MIDI. Tap again to close"))
+        case .midi:
+            isLearning = false
             showsMore = false
             say(title, String(localized: "Closed"))
         }

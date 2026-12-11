@@ -1233,16 +1233,6 @@
         }
       }
     },
-    "Track. Tap again to close": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopa. Ťukni znova a zavri"
-          }
-        }
-      }
-    },
     "Chance": {
       "localizations": {
         "sk": {
@@ -1409,6 +1399,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Úprava"
+          }
+        }
+      }
+    },
+    "Track. Tap again for MIDI": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopa. Ťukni znova pre MIDI"
+          }
+        }
+      }
+    },
+    "MIDI. Tap again to close": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIDI. Ťukni znova a zavri"
+          }
+        }
+      }
+    },
+    "Follows MIDI knob %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleduje MIDI gombík %lld"
+          }
+        }
+      }
+    },
+    "Now move a MIDI knob": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz pohni MIDI gombíkom"
+          }
+        }
+      }
+    },
+    "Fader": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fader"
+          }
+        }
+      }
+    },
+    "Learn": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uč sa"
+          }
+        }
+      }
+    },
+    "MIDI": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIDI"
+          }
+        }
+      }
+    },
+    "Forget": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zabudni"
+          }
+        }
+      }
+    },
+    "Turn a knob on screen": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otoč gombíkom na displeji"
+          }
+        }
+      }
+    },
+    "All knobs forgotten": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetky gombíky zabudnuté"
+          }
+        }
+      }
+    },
+    "No MIDI device connected": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žiadne MIDI zariadenie"
+          }
+        }
+      }
+    },
+    "MIDI devices connected: %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripojené MIDI zariadenia: %lld"
+          }
+        }
+      }
+    },
+    "Notes %lld to %lld play the pads": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noty %1$lld až %2$lld hrajú pady"
+          }
+        }
+      }
+    },
+    "Transport": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prehrávanie"
           }
         }
       }

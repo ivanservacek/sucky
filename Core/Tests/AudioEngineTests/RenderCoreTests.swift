@@ -241,6 +241,19 @@ import Testing
         #expect(core.playheadLoop.load(ordering: .relaxed) == 2)
     }
 
+    @Test func midiWordsBecomeMessages() {
+        #expect(MidiMessage.parse(word: 0x2090_3C64) == .noteOn(note: 60, velocity: 100))
+        // A note-on with velocity zero is how many keyboards say note-off.
+        #expect(MidiMessage.parse(word: 0x2093_3C00) == .noteOff(note: 60))
+        #expect(MidiMessage.parse(word: 0x2080_2440) == .noteOff(note: 36))
+        #expect(MidiMessage.parse(word: 0x20B1_157F) == .control(number: 21, value: 127))
+        #expect(MidiMessage.parse(word: 0x10FA_0000) == .start)
+        #expect(MidiMessage.parse(word: 0x10FC_0000) == .stop)
+        // Clock ticks and pitch bend are ignored.
+        #expect(MidiMessage.parse(word: 0x10F8_0000) == nil)
+        #expect(MidiMessage.parse(word: 0x20E0_0040) == nil)
+    }
+
     @Test func chanceDecidesWhetherAStepPlaysAndRepeatsFollowIt() {
         let buffer = SampleBuffer(samples: [1, 0, 0, 0], sampleRate: 48_000)
         let core = makeCore(with: buffer)
