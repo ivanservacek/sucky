@@ -35,3 +35,10 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
         groups.first { $0.id == id }
     }
 }
+
+extension Project {
+    public func sample(_ id: Sample.ID?) -> Sample? {
+        guard let id else { return nil }
+        return samples.first { $0.id == id }
+    }
+}

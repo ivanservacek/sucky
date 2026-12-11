@@ -1,17 +1,387 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Ready" : {
-      "comment" : "Status printed on the device body when the app has launched and is idle.",
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pripravené"
+  "sourceLanguage": "en",
+  "strings": {
+    "Ready": {
+      "comment": "Status printed on the device body when the app has launched and is idle.",
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravené"
+          }
+        }
+      }
+    },
+    "First Beat": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prvý beat"
+          }
+        }
+      }
+    },
+    "Tap any pad": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťukni na pad"
+          }
+        }
+      }
+    },
+    "BPM": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BPM"
+          }
+        }
+      }
+    },
+    "Pad %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pad %lld"
+          }
+        }
+      }
+    },
+    "Hold to record": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrž a nahraj"
+          }
+        }
+      }
+    },
+    "Group %@": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skupina %@"
+          }
+        }
+      }
+    },
+    "Selected": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybraná"
+          }
+        }
+      }
+    },
+    "Pads": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pady"
+          }
+        }
+      }
+    },
+    "One sound per pad": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden zvuk na pad"
+          }
+        }
+      }
+    },
+    "Keys": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klávesy"
+          }
+        }
+      }
+    },
+    "Play one sound as notes": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hraj jeden zvuk ako noty"
+          }
+        }
+      }
+    },
+    "FX": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FX"
+          }
+        }
+      }
+    },
+    "Hold a pad for an effect": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrž pad pre efekt"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hrať"
+          }
+        }
+      }
+    },
+    "Playing": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hrá"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastavené"
+          }
+        }
+      }
+    },
+    "Record": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahrať"
+          }
+        }
+      }
+    },
+    "Press record and tap pads": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stlač nahrať a ťukaj na pady"
+          }
+        }
+      }
+    },
+    "Sample": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample"
+          }
+        }
+      }
+    },
+    "Hold a pad to record into it": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrž pad a nahraj doň"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Späť"
+          }
+        }
+      }
+    },
+    "Nothing to undo": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie je čo vrátiť"
+          }
+        }
+      }
+    },
+    "Ambient": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambient"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnuté"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuté"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viac"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorené"
+          }
+        }
+      }
+    },
+    "Closed": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatvorené"
+          }
+        }
+      }
+    },
+    "Level": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlasitosť"
+          }
+        }
+      }
+    },
+    "Tone": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tón"
+          }
+        }
+      }
+    },
+    "Fader": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fader"
+          }
+        }
+      }
+    },
+    "Empty": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prázdny"
+          }
+        }
+      }
+    },
+    "Steps": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kroky"
+          }
+        }
+      }
+    },
+    "Layers": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrstvy"
+          }
+        }
+      }
+    },
+    "Hold a pad to freeze it into a layer": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrž pad a zmraz ho do vrstvy"
+          }
+        }
+      }
+    },
+    "Steps, empty. Press record and tap pads": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kroky, prázdne. Stlač nahrať a ťukaj na pady"
+          }
+        }
+      }
+    },
+    "Layers, empty. Hold a pad to freeze it into a layer": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrstvy, prázdne. Podrž pad a zmraz ho do vrstvy"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

@@ -40,3 +40,14 @@ import Testing
         #expect(GroupID.allCases.map(\.label) == ["A", "B", "C", "D"])
     }
 }
+
+@Suite struct FactoryKitTests {
+    @Test func factoryProjectFillsGroupAAndLeavesTheRestEmpty() {
+        let project = FactoryKit.project(name: "First")
+        #expect(project.samples.count == 12)
+        #expect(project.group(.a)?.pads.allSatisfy { !$0.isEmpty } == true)
+        #expect(project.group(.b)?.pads.allSatisfy(\.isEmpty) == true)
+        let firstPad = project.group(.a)?.pads.first
+        #expect(project.sample(firstPad?.sampleID)?.name == "Kick")
+    }
+}
