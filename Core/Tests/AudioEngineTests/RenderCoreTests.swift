@@ -257,6 +257,45 @@ import Testing
         #expect(audio.right[24_000] == audio.left[24_000])
     }
 
+    /// A full session: every pad firing sixteenths, all four ambient layers, effects on.
+    @MainActor
+    @Test func aBusySessionRendersWellAheadOfRealTime() async {
+        let engine = SamplerEngine(offlineSampleRate: 48_000)
+        let tone = (0..<48_000).map { sinf(Float($0) * 0.05) * 0.2 }
+        var events: [ScheduledEvent] = []
+        for slot in 0..<12 {
+            engine.load(SampleBuffer(samples: tone, sampleRate: 48_000), slot: slot)
+            for step in 0..<16 {
+                events.append(ScheduledEvent(tick: step * 24, slot: slot, velocity: 0.5))
+            }
+        }
+        events.sort { ($0.tick, $0.slot) < ($1.tick, $1.slot) }
+        for layer in 0..<4 {
+            engine.setAmbientLayer(layer, slot: layer, gain: 1, pitchRatio: 1)
+        }
+        engine.setAmbientGrains(size: 0.2, density: 40, spray: 0.5, reverse: 0.3)
+        engine.setAmbientTone(drift: 0.5, shimmer: 0.5, sub: 0.5, space: 0.8)
+        engine.setAmbientMaster(1, fadeSeconds: 0.1)
+        engine.setGroup(0, level: 0.8, pitchRatio: 1, filter: 0.5, send: 0.6)
+        engine.setCompressor(true)
+        engine.setDucking(true)
+        engine.setTempo(160)
+        engine.setPattern(events, lengthInTicks: 384)
+        engine.play(fromTick: 0)
+        let seconds = 10.0
+        let clock = ContinuousClock()
+        var audio: (left: [Float], right: [Float]) = ([], [])
+        let elapsed = await clock.measure {
+            audio = await engine.renderOffline(frames: Int(seconds * 48_000))
+        }
+        let spent = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) * 1e-18
+        // Unoptimized test builds are several times slower than the shipping app; even so
+        // the render must leave most of each audio block's time unused.
+        #expect(spent < seconds / 4, "rendered \(seconds) s of audio in \(spent) s")
+        #expect(audio.left.allSatisfy { $0.isFinite && abs($0) <= 1.0001 })
+        #expect(audio.left.contains { abs($0) > 0.01 })
+    }
+
     @Test func midiWordsBecomeMessages() {
         #expect(MidiMessage.parse(word: 0x2090_3C64) == .noteOn(note: 60, velocity: 100))
         // A note-on with velocity zero is how many keyboards say note-off.

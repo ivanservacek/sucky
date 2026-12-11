@@ -20,7 +20,13 @@ let package = Package(
     targets: [
         .target(name: "Model"),
         .target(name: "Sequencer", dependencies: ["Model"]),
-        .target(name: "AudioEngine", dependencies: ["Model", "Sequencer"]),
+        .target(
+            name: "AudioEngine",
+            dependencies: ["Model", "Sequencer"],
+            // The render code must keep up with the sound card even in a debug build;
+            // unoptimized it runs about fifty times slower and crackles under load.
+            swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]
+        ),
         .target(name: "Storage", dependencies: ["Model"]),
         .target(name: "DesignSystem"),
         .target(name: "Remote", dependencies: ["Model"]),
