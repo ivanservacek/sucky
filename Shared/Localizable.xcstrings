@@ -816,7 +816,7 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ďalej"
+            "value": "Ďalší"
           }
         }
       }
@@ -1126,7 +1126,7 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Späť"
+            "value": "Predošlý"
           }
         }
       }
@@ -1917,7 +1917,7 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posun"
+            "value": "Oneskor"
           }
         }
       }

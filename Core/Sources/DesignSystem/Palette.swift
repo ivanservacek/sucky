@@ -29,13 +29,14 @@ public struct Palette: Sendable, Equatable {
     /// Black body with a dim amber display, for Dark Ambient mode.
     public static let darkAmbient = Palette(
         body: Color(red: 0.05, green: 0.05, blue: 0.05),
-        ink: Color(red: 0.45, green: 0.42, blue: 0.38),
+        // Dim, but still 5:1 against the keys so small legends stay readable.
+        ink: Color(red: 0.58, green: 0.55, blue: 0.50),
         key: Color(red: 0.09, green: 0.09, blue: 0.09),
         outline: Color(red: 0.20, green: 0.19, blue: 0.18),
         accent: Color(red: 0.80, green: 0.50, blue: 0.10),
         display: Color(red: 0.03, green: 0.03, blue: 0.02),
         displayInk: Color(red: 0.70, green: 0.45, blue: 0.10),
         strongKey: Color(red: 0.15, green: 0.14, blue: 0.13),
-        strongKeyInk: Color(red: 0.55, green: 0.51, blue: 0.46)
+        strongKeyInk: Color(red: 0.62, green: 0.58, blue: 0.53)
     )
 }

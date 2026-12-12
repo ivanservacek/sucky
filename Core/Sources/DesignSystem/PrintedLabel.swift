@@ -16,7 +16,7 @@ public struct PrintedLabel: View {
 
     public var body: some View {
         text
-            .font(Typeface.label())
+            .typeface(size: 9)
             .textCase(.uppercase)
             .tracking(1)
             .lineLimit(1)

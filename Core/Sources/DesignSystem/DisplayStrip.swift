@@ -37,14 +37,19 @@ public struct DisplayStrip: View {
             VStack(alignment: .leading, spacing: 3) {
                 SegmentNumeral(readout.numeral)
                 Text(verbatim: readout.numeralCaption)
-                    .font(Typeface.label(size: 8))
+                    .typeface(size: 8)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: readout.title)
-                    .font(Typeface.label(size: 10))
+                    .typeface(size: 10)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 Text(verbatim: readout.value)
-                    .font(Typeface.strong(size: 15))
+                    .typeface(size: 15, strong: true)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
                 HStack(spacing: 6) {
                     Circle()

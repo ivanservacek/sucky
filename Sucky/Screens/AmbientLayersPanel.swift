@@ -48,7 +48,13 @@ struct AmbientLayersPanel: View {
                 .unitSpan(2)
             }
             // The controls stay compact so the visual gets the rest of a tall panel.
-            .frame(maxHeight: showsVisual ? max(controlsMinimum, min(4 * 76, proxy.size.height * 0.75)) : .infinity)
+            // The stack shares height evenly unless told the controls come first; without
+            // the floor the rows shrink below a finger and the knobs run into the keys.
+            .frame(
+                minHeight: showsVisual ? controlsMinimum : nil,
+                maxHeight: showsVisual ? max(controlsMinimum, min(4 * 76, proxy.size.height * 0.75)) : .infinity
+            )
+            .layoutPriority(1)
         }
         }
     }

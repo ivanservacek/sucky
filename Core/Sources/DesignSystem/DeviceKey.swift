@@ -83,6 +83,13 @@ public struct DeviceKey: View {
                 }
         )
         .sensoryFeedback(.impact(weight: .light), trigger: isPressed) { _, pressed in pressed }
+        // With large text sizes, holding a key shows its legend big in the middle of the screen.
+        .accessibilityShowsLargeContentViewer {
+            if let symbol {
+                Image(systemName: symbol)
+            }
+            title
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(caption ?? Text(verbatim: ""))
@@ -100,9 +107,9 @@ public struct DeviceKey: View {
                     .font(.system(size: 13, weight: .bold))
             }
             title
-                .font(Typeface.strong(size: 10))
+                .typeface(size: 10, strong: true)
             caption?
-                .font(Typeface.label(size: 8))
+                .typeface(size: 8)
         }
         .textCase(.uppercase)
         .lineLimit(1)
