@@ -18,7 +18,21 @@
     },
   ],
   "files": [
-    { "kind": "folder", "path": "Sucky", "target-membership": [ "Sucky" ] },
+    {
+      "kind": "folder",
+      "path": "Sucky",
+      "target-membership": [
+        "Sucky",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "Sucky",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "Shared", "target-membership": [ "Sucky", "SuckyWatch" ] },
     { "kind": "folder", "path": "SuckyWatch", "target-membership": [ "SuckyWatch" ] },
     {
@@ -93,16 +107,17 @@
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-        "INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace": "YES",
-        "INFOPLIST_KEY_UIFileSharingEnabled": "YES",
+        "CODE_SIGN_ENTITLEMENTS": "Sucky/Sucky.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "V3T3CH5Y89",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_RESOURCE_ACCESS_AUDIO_INPUT": "YES",
-        "ENABLE_USER_SELECTED_FILES": "readonly",
+        "ENABLE_USER_SELECTED_FILES": "readwrite",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Sucky/Info.plist",
+        "INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace": "YES",
         "INFOPLIST_KEY_NSMicrophoneUsageDescription": "Sucky records sounds from the microphone onto pads.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
@@ -110,6 +125,7 @@
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]": "YES",
         "INFOPLIST_KEY_UIBackgroundModes[sdk=iphoneos*]": "audio",
         "INFOPLIST_KEY_UIBackgroundModes[sdk=iphonesimulator*]": "audio",
+        "INFOPLIST_KEY_UIFileSharingEnabled": "YES",
         "INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]": "YES",
         "INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]": "UIStatusBarStyleDefault",
