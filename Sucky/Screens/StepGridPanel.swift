@@ -13,7 +13,8 @@ struct StepKeys: View {
         let pattern = state.selectedPattern
         let padIndex = state.selectedPadIndex
         let trackSteps = state.selectedTrackSteps
-        ForEach(0..<16, id: \.self) { step in
+        let first = state.visibleBar * 16
+        ForEach(first..<first + 16, id: \.self) { step in
             DeviceKey(
                 verbatim: String(step + 1),
                 // A word, not a color, marks the step being edited, so it never reads as "on".
@@ -50,10 +51,12 @@ struct StepGridPanel: View {
                     DeviceKey("Click", symbol: "metronome", isLit: state.metronomeOn) {
                         state.toggleMetronome()
                     }
+                    DeviceKey("Bar", symbol: "rectangle.split.3x1") {
+                        state.showNextBar()
+                    }
                     DeviceKey("Clear", symbol: "trash") {
                         state.clearPattern()
                     }
-                    .unitSpan(2)
                 }
             }
         }

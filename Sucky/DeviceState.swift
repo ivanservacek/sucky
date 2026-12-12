@@ -43,6 +43,9 @@ final class DeviceState {
     private(set) var morePage: MorePage = .menu
     /// The step the lock knobs work on: the one touched last.
     var selectedStep = 0
+    /// Which bar of the pattern the sixteen step keys show.
+    var stepPage = 0
+    private var tapTimes: [Date] = []
     /// How far the SHIFT knob has moved the selected track.
     private var trackShift = 0
     var showsImporter = false
@@ -257,6 +260,7 @@ final class DeviceState {
     func moveStep(by offset: Int) {
         let count = selectedTrackSteps
         selectedStep = (((selectedStep + offset) % count) + count) % count
+        stepPage = selectedStep / 16
         say(String(localized: "Step \(selectedStep + 1)"), selectedNote == nil ? String(localized: "Off") : String(localized: "On"))
     }
 
@@ -304,6 +308,72 @@ final class DeviceState {
             let velocity = max(0.05, newValue)
             editStep("loud", String(localized: "Loudness \(Int((velocity * 100).rounded())) percent")) { $0.velocity = velocity }
         }
+    }
+
+    /// Plays the step a little late, up to half a step, for a looser feel.
+    var stepNudge: Double {
+        get { Double((selectedNote?.tick ?? 0) % Pattern.ticksPerStep) / Double(Pattern.nudgeRange.upperBound) }
+        set {
+            let late = Int((newValue * Double(Pattern.nudgeRange.upperBound)).rounded())
+            guard late != (selectedNote?.tick ?? -1) % Pattern.ticksPerStep else { return }
+            let percent = late * 100 / Pattern.ticksPerStep
+            let value = late == 0 ? String(localized: "On the grid") : String(localized: "Late by \(percent) percent of a step")
+            editStep("nudge", value) { $0.tick = $0.tick / Pattern.ticksPerStep * Pattern.ticksPerStep + late }
+        }
+    }
+
+    // MARK: Tempo by tapping, pattern length
+
+    /// Sets the tempo from the pace of the last few taps.
+    func tapTempo() {
+        let now = Date.now
+        if let last = tapTimes.last, now.timeIntervalSince(last) > 2 {
+            tapTimes.removeAll()
+        }
+        tapTimes.append(now)
+        if tapTimes.count > 4 {
+            tapTimes.removeFirst()
+        }
+        guard let first = tapTimes.first, tapTimes.count > 1 else {
+            say(String(localized: "Tap tempo"), String(localized: "Keep tapping the beat"))
+            return
+        }
+        let beat = now.timeIntervalSince(first) / Double(tapTimes.count - 1)
+        guard beat > 0 else { return }
+        let tempo = min(200, max(60, (60 / beat).rounded()))
+        tempoKnob = (tempo - 60) / 140
+    }
+
+    /// The bar the step keys show, kept inside the pattern.
+    var visibleBar: Int {
+        min(stepPage, selectedPattern.bars - 1)
+    }
+
+    /// One bar, two, four, then back to one.
+    func cycleBars() {
+        history.record(project)
+        let next = switch selectedPattern.bars {
+        case 1: 2
+        case 2: 4
+        default: 1
+        }
+        project.editPattern(for: selectedGroup) { $0.setBars(next) }
+        selectedStep = min(selectedStep, selectedTrackSteps - 1)
+        stepPage = min(stepPage, next - 1)
+        trackShift = min(trackShift, selectedTrackSteps - 1)
+        sendPattern()
+        say(String(localized: "Pattern length"), String(localized: "\(next) bars"))
+    }
+
+    /// Flips the step keys to the next bar of a longer pattern.
+    func showNextBar() {
+        let bars = selectedPattern.bars
+        guard bars > 1 else {
+            say(String(localized: "One bar"), String(localized: "Press Bars for more"))
+            return
+        }
+        stepPage = (visibleBar + 1) % bars
+        say(String(localized: "Step keys"), String(localized: "Bar \(stepPage + 1) of \(bars)"))
     }
 
     /// Tracks shorter than the bar start over early and drift against the others.

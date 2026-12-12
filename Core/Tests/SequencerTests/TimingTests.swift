@@ -163,3 +163,35 @@ import Testing
         #expect(!stack.canRedo)
     }
 }
+
+@Test func longerPatternRepeatsItsFirstBar() {
+    var pattern = Pattern(group: .a, notes: [Note(tick: 0, pad: 0), Note(tick: 30, pad: 1, pitch: 3)])
+    pattern.setBars(2)
+    #expect(pattern.stepCount == 32)
+    #expect(pattern.notes.map(\.tick).sorted() == [0, 30, 384, 414])
+    #expect(pattern.note(step: 17, pad: 1)?.pitch == 3)
+}
+
+@Test func shorterPatternKeepsHiddenNotesForLater() {
+    var pattern = Pattern(group: .a, bars: 2, notes: [Note(tick: 0, pad: 0), Note(tick: 480, pad: 0)])
+    pattern.setBars(1)
+    #expect(PatternCompiler.compile([pattern], swing: 0).events.count == 1)
+    pattern.setBars(2)
+    #expect(pattern.notes.count == 2)
+    #expect(PatternCompiler.compile([pattern], swing: 0).events.map(\.tick) == [0, 480])
+}
+
+@Test func shortTrackSurvivesLongerPattern() {
+    var pattern = Pattern(group: .a, notes: [Note(tick: 0, pad: 0)])
+    pattern.setSteps(12, forPad: 0)
+    pattern.setBars(2)
+    #expect(pattern.steps(forPad: 0) == 12)
+    #expect(pattern.steps(forPad: 1) == 32)
+}
+
+@Test func nudgedNotePlaysLateButStaysOnItsStep() {
+    var pattern = Pattern(group: .a)
+    pattern.editNote(step: 4, pad: 0) { $0.tick += 6 }
+    #expect(pattern.hasNote(step: 4, pad: 0))
+    #expect(PatternCompiler.compile([pattern], swing: 0).events.first?.tick == 102)
+}

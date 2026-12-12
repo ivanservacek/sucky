@@ -1911,6 +1911,146 @@
           }
         }
       }
+    },
+    "Nudge": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posun"
+          }
+        }
+      }
+    },
+    "Tap": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťukni"
+          }
+        }
+      }
+    },
+    "Bars": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takty"
+          }
+        }
+      }
+    },
+    "Bar": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takt"
+          }
+        }
+      }
+    },
+    "On the grid": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presne na mriežke"
+          }
+        }
+      }
+    },
+    "Late by %lld percent of a step": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neskôr o %lld percent kroku"
+          }
+        }
+      }
+    },
+    "Tap tempo": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo ťukaním"
+          }
+        }
+      }
+    },
+    "Keep tapping the beat": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťukaj ďalej do rytmu"
+          }
+        }
+      }
+    },
+    "Pattern length": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dĺžka patternu"
+          }
+        }
+      }
+    },
+    "%lld bars": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taktov: %lld"
+          }
+        }
+      }
+    },
+    "One bar": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden takt"
+          }
+        }
+      }
+    },
+    "Press Bars for more": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stlač Takty pre viac"
+          }
+        }
+      }
+    },
+    "Step keys": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klávesy krokov"
+          }
+        }
+      }
+    },
+    "Bar %lld of %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takt %1$lld z %2$lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

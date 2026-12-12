@@ -92,6 +92,30 @@ public struct Pattern: Codable, Sendable, Hashable, Identifiable {
         trackSteps[pad] = clamped == stepCount ? nil : clamped
     }
 
+    /// Changes the length. A longer pattern repeats what was there, so it sounds the same
+    /// until the new bars are edited. A shorter one keeps the notes past its end, silent,
+    /// so growing again brings them back.
+    public mutating func setBars(_ newBars: Int) {
+        let oldLength = lengthInTicks
+        let oldSteps = stepCount
+        bars = newBars
+        // Tracks that ran the whole pattern keep doing so; `trackSteps` only holds shorter ones.
+        trackSteps = trackSteps.filter { $0.value < min(oldSteps, stepCount) }
+        guard lengthInTicks > oldLength, !notes.contains(where: { $0.tick >= oldLength }) else { return }
+        let first = notes
+        var start = oldLength
+        while start < lengthInTicks {
+            for var note in first where start + note.tick < lengthInTicks {
+                note.tick += start
+                notes.append(note)
+            }
+            start += oldLength
+        }
+    }
+
+    /// How far a step's note sits behind the grid, in ticks.
+    public static let nudgeRange = 0...(ticksPerStep / 2)
+
     public func note(step: Int, pad: Int) -> Note? {
         notes.first { $0.pad == pad && $0.tick / Self.ticksPerStep == step }
     }
