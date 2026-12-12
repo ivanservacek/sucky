@@ -41,9 +41,24 @@ extension DeviceState {
             if !isPlaying { togglePlay() }
         case .stop:
             if isPlaying { togglePlay() }
+        case .clock(let seconds):
+            followClock(seconds)
         case .setupChanged:
             midiSourceCount = midi?.connectAllSources() ?? 0
         }
+    }
+
+    /// Matches the tempo to a sequencer that sends MIDI clock. The transport follows
+    /// its start and stop messages; the tempo follows its pulses, checked once a beat.
+    private func followClock(_ seconds: Double) {
+        guard let measured = clock.pulse(at: seconds) else { return }
+        let tempo = min(200, max(60, measured.rounded()))
+        // A pulse or two of jitter must not make the tempo flicker.
+        guard abs(measured - project.tempo) >= 0.75, tempo != project.tempo else { return }
+        project.tempo = tempo
+        engine.setTempo(tempo)
+        scheduleSave()
+        say(String(localized: "Tempo from MIDI clock"), String(localized: "\(Int(tempo)) beats per minute"))
     }
 
     private func pad(forNote note: Int) -> (GroupID, Pad)? {

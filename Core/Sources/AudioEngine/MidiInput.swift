@@ -5,11 +5,13 @@ public enum MidiMessage: Sendable, Hashable {
     case control(number: Int, value: Int)
     case start
     case stop
+    /// One of the 24 clock pulses a sequencer sends per beat, with its arrival time in seconds.
+    case clock(seconds: Double)
     /// A device was plugged in or removed.
     case setupChanged
 
     /// Reads one Universal MIDI Packet word carrying a MIDI 1.0 message.
-    public static func parse(word: UInt32) -> MidiMessage? {
+    public static func parse(word: UInt32, seconds: Double = 0) -> MidiMessage? {
         let status = Int((word >> 16) & 0xFF)
         let first = Int((word >> 8) & 0x7F)
         let second = Int(word & 0x7F)
@@ -19,6 +21,7 @@ public enum MidiMessage: Sendable, Hashable {
             switch status {
             case 0xFA, 0xFB: return .start
             case 0xFC: return .stop
+            case 0xF8: return .clock(seconds: seconds)
             default: return nil
             }
         case 0x2:
@@ -31,6 +34,38 @@ public enum MidiMessage: Sendable, Hashable {
         default:
             return nil
         }
+    }
+}
+
+/// Works out the tempo of an outside sequencer from its clock pulses, once per beat.
+public struct ClockFollower: Sendable {
+    public static let pulsesPerBeat = 24
+    /// A longer silence than this means the sender stopped; the next pulse starts a new count.
+    public static let timeout = 0.5
+
+    private var lastPulse: Double?
+    private var beatStart: Double?
+    private var pulses = 0
+
+    public init() {}
+
+    /// Feed every pulse. Returns beats per minute each time a full beat has gone by.
+    public mutating func pulse(at seconds: Double) -> Double? {
+        if let lastPulse, seconds - lastPulse > Self.timeout || seconds < lastPulse {
+            beatStart = nil
+        }
+        lastPulse = seconds
+        guard let start = beatStart else {
+            beatStart = seconds
+            pulses = 0
+            return nil
+        }
+        pulses += 1
+        guard pulses == Self.pulsesPerBeat else { return nil }
+        beatStart = seconds
+        pulses = 0
+        let beat = seconds - start
+        return beat > 0 ? 60 / beat : nil
     }
 }
 
@@ -56,13 +91,19 @@ public final class MidiInput: Sendable {
         }
         guard created == noErr else { return nil }
         // Called on a high-priority thread owned by the system; it only parses and hands over.
+        var timebase = mach_timebase_info_data_t()
+        mach_timebase_info(&timebase)
+        let secondsPerUnit = Double(timebase.numer) / Double(max(1, timebase.denom)) / 1_000_000_000
         let receive: MIDIReceiveBlock = { list, _ in
             for packet in list.unsafeSequence() {
+                // A stamp of zero means "now".
+                let stamp = packet.pointee.timeStamp == 0 ? mach_absolute_time() : packet.pointee.timeStamp
+                let seconds = Double(stamp) * secondsPerUnit
                 let count = min(Int(packet.pointee.wordCount), 64)
                 Swift.withUnsafeBytes(of: packet.pointee.words) { raw in
                     for index in 0..<count {
                         let word = raw.load(fromByteOffset: index * MemoryLayout<UInt32>.size, as: UInt32.self)
-                        if let message = MidiMessage.parse(word: word) {
+                        if let message = MidiMessage.parse(word: word, seconds: seconds) {
                             continuation.yield(message)
                         }
                     }

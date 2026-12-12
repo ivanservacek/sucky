@@ -329,9 +329,10 @@ import Testing
         #expect(MidiMessage.parse(word: 0x2080_2440) == .noteOff(note: 36))
         #expect(MidiMessage.parse(word: 0x20B1_157F) == .control(number: 21, value: 127))
         #expect(MidiMessage.parse(word: 0x10FA_0000) == .start)
+        #expect(MidiMessage.parse(word: 0x10F8_0000, seconds: 2) == .clock(seconds: 2))
         #expect(MidiMessage.parse(word: 0x10FC_0000) == .stop)
         // Clock ticks and pitch bend are ignored.
-        #expect(MidiMessage.parse(word: 0x10F8_0000) == nil)
+        #expect(MidiMessage.parse(word: 0x10FE_0000) == nil)
         #expect(MidiMessage.parse(word: 0x20E0_0040) == nil)
     }
 

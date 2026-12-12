@@ -53,3 +53,32 @@ import Testing
     }
 }
 #endif
+
+@Test func clockFollowerReportsTempoOncePerBeat() {
+    var follower = ClockFollower()
+    var reported: [Double] = []
+    // 125 beats per minute: a pulse every 20 milliseconds.
+    for pulse in 0...48 {
+        if let tempo = follower.pulse(at: 10 + Double(pulse) * 0.02) {
+            reported.append(tempo)
+        }
+    }
+    #expect(reported.count == 2)
+    #expect(reported.allSatisfy { abs($0 - 125) < 0.01 })
+}
+
+@Test func clockFollowerStartsOverAfterSilence() {
+    var follower = ClockFollower()
+    for pulse in 0..<12 {
+        #expect(follower.pulse(at: Double(pulse) * 0.02) == nil)
+    }
+    // The sender stopped for three seconds; the gap must not count as one slow beat.
+    var reported: [Double] = []
+    for pulse in 0...24 {
+        if let tempo = follower.pulse(at: 3 + Double(pulse) * 0.025) {
+            reported.append(tempo)
+        }
+    }
+    #expect(reported.count == 1)
+    #expect(abs((reported.first ?? 0) - 100) < 0.01)
+}

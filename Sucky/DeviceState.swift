@@ -78,6 +78,8 @@ final class DeviceState {
     /// The synthesized kit, kept so a new or reopened project gets its sounds at once.
     var factoryBuffers: [String: SampleBuffer] = [:]
     var midi: MidiInput?
+    /// Fed many times a second; nothing on screen reads it.
+    @ObservationIgnored var clock = ClockFollower()
     var midiSourceCount = 0
     /// LEARN is lit: the next on-screen knob touched and the next MIDI knob moved get tied together.
     var isLearning = false

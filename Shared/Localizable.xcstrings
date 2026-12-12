@@ -2051,6 +2051,16 @@
           }
         }
       }
+    },
+    "Tempo from MIDI clock": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo z MIDI hodín"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
