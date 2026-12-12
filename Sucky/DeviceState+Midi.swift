@@ -61,6 +61,49 @@ extension DeviceState {
         say(String(localized: "Tempo from MIDI clock"), String(localized: "\(Int(tempo)) beats per minute"))
     }
 
+    // MARK: Clock out
+
+    func toggleClock() {
+        sendsClock.toggle()
+        UserDefaults.standard.set(sendsClock, forKey: "midiSendsClock")
+        if sendsClock, isPlaying {
+            startClock(afterBeats: 0)
+        } else if !sendsClock {
+            stopClock()
+        }
+        say(String(localized: "MIDI clock"), sendsClock ? String(localized: "Other gear follows this tempo") : String(localized: "Off"))
+    }
+
+    /// Tells other gear to start, then keeps handing the system the next pulses a little
+    /// ahead of time, each stamped with the exact moment it is due.
+    func startClock(afterBeats beats: Double) {
+        clockTask?.cancel()
+        guard sendsClock else { return }
+        if midiOutput == nil { midiOutput = MidiOutput(name: "Sucky") }
+        guard let output = midiOutput else { return }
+        let start = output.now + 0.02 + beats * 60 / project.tempo
+        output.send(.start, at: start)
+        clockTask = Task {
+            var schedule = ClockSchedule(startingAt: start)
+            while !Task.isCancelled {
+                for pulse in schedule.pulses(until: output.now + 0.2, tempo: project.tempo) {
+                    output.send(.clock, at: pulse)
+                }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
+    }
+
+    func stopClock() {
+        guard clockTask != nil else { return }
+        clockTask?.cancel()
+        clockTask = nil
+        if let output = midiOutput {
+            // After the pulses already handed over, so nothing arrives following the stop.
+            output.send(.stop, at: output.now + 0.2)
+        }
+    }
+
     private func pad(forNote note: Int) -> (GroupID, Pad)? {
         let index = note - Self.firstPadNote
         let groups = GroupID.allCases

@@ -69,8 +69,96 @@ public struct ClockFollower: Sendable {
     }
 }
 
+/// Works out when the clock pulses for other gear are due, 24 per beat.
+public struct ClockSchedule: Sendable {
+    /// When the next pulse goes out, in seconds on the host clock.
+    public private(set) var nextPulse: Double
+
+    public init(startingAt seconds: Double) {
+        nextPulse = seconds
+    }
+
+    /// The pulses due before `horizon`, at the tempo in force right now. Each call carries
+    /// on where the last one stopped, so a tempo change takes hold from the next pulse.
+    public mutating func pulses(until horizon: Double, tempo: Double) -> [Double] {
+        let interval = 60 / max(1, tempo) / Double(ClockFollower.pulsesPerBeat)
+        var due: [Double] = []
+        while nextPulse < horizon {
+            due.append(nextPulse)
+            nextPulse += interval
+        }
+        return due
+    }
+}
+
 #if canImport(CoreMIDI)
 import CoreMIDI
+
+/// Sends transport and clock to every MIDI destination and to a virtual port other apps can read.
+public final class MidiOutput: Sendable {
+    public enum Signal: UInt32, Sendable {
+        case clock = 0x10F8_0000
+        case start = 0x10FA_0000
+        case stop = 0x10FC_0000
+    }
+
+    private let client: MIDIClientRef
+    private let port: MIDIPortRef
+    private let source: MIDIEndpointRef
+    private let unitsPerSecond: Double
+    private let onlyDestination: String?
+
+    /// With `onlyDestination`, signals go to the destination of that name and nowhere else.
+    public init?(name: String, onlyDestination: String? = nil) {
+        self.onlyDestination = onlyDestination
+        var client = MIDIClientRef()
+        guard MIDIClientCreateWithBlock("\(name) Out" as CFString, &client, nil) == noErr else { return nil }
+        var port = MIDIPortRef()
+        guard MIDIOutputPortCreate(client, "\(name) Out" as CFString, &port) == noErr else {
+            MIDIClientDispose(client)
+            return nil
+        }
+        var source = MIDIEndpointRef()
+        _ = MIDISourceCreateWithProtocol(client, "\(name) Clock" as CFString, ._1_0, &source)
+        var timebase = mach_timebase_info_data_t()
+        mach_timebase_info(&timebase)
+        unitsPerSecond = Double(timebase.denom) / Double(max(1, timebase.numer)) * 1_000_000_000
+        self.client = client
+        self.port = port
+        self.source = source
+    }
+
+    deinit {
+        MIDIClientDispose(client)
+    }
+
+    private static func name(of endpoint: MIDIEndpointRef) -> String? {
+        var value: Unmanaged<CFString>?
+        guard MIDIObjectGetStringProperty(endpoint, kMIDIPropertyName, &value) == noErr else { return nil }
+        return value?.takeRetainedValue() as String?
+    }
+
+    /// The host clock right now, in seconds, on the scale `send` expects.
+    public var now: Double {
+        Double(mach_absolute_time()) / unitsPerSecond
+    }
+
+    /// Hands the signal to the system to deliver at exactly `seconds` on the host clock.
+    public func send(_ signal: Signal, at seconds: Double) {
+        var list = MIDIEventList()
+        let packet = MIDIEventListInit(&list, ._1_0)
+        var word = signal.rawValue
+        _ = MIDIEventListAdd(&list, MemoryLayout<MIDIEventList>.size, packet, MIDITimeStamp(max(0, seconds) * unitsPerSecond), 1, &word)
+        for index in 0..<MIDIGetNumberOfDestinations() {
+            let destination = MIDIGetDestination(index)
+            if let onlyDestination, Self.name(of: destination) != onlyDestination { continue }
+            MIDISendEventList(port, destination, &list)
+        }
+        if source != 0, onlyDestination == nil {
+            MIDIReceivedEventList(source, &list)
+        }
+    }
+}
 
 /// Listens to every MIDI source on the system and to a virtual port other apps can send to.
 public final class MidiInput: Sendable {

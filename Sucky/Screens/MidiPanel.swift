@@ -19,7 +19,10 @@ struct MidiPanel: View {
                 }
             }
             Spacer(minLength: 0)
-            UnitGrid(columns: 2) {
+            UnitGrid(columns: 3) {
+                DeviceKey("Clock", symbol: "metronome", isLit: state.sendsClock) {
+                    state.toggleClock()
+                }
                 DeviceKey("Learn", symbol: "dial.medium", isLit: state.isLearning) {
                     state.toggleLearn()
                 }

@@ -2092,16 +2092,6 @@
         }
       }
     },
-    "Sliced into %lld pads": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rozkrájané na %lld padov"
-          }
-        }
-      }
-    },
     "Undo brings the old sounds back": {
       "localizations": {
         "sk": {
@@ -2148,6 +2138,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Teraz %lld dôb v tomto tempe"
+          }
+        }
+      }
+    },
+    "Clock": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hodiny"
+          }
+        }
+      }
+    },
+    "MIDI clock": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIDI hodiny"
+          }
+        }
+      }
+    },
+    "Other gear follows this tempo": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatné stroje idú v tomto tempe"
+          }
+        }
+      }
+    },
+    "Cut at %lld hits": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozkrojené na úderoch: %lld"
+          }
+        }
+      }
+    },
+    "Cut into %lld equal pieces": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rovnakých dielov: %lld"
           }
         }
       }

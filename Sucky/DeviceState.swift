@@ -80,6 +80,10 @@ final class DeviceState {
     /// A sound is being fitted to the tempo in the background.
     var isStretching = false
     var midi: MidiInput?
+    /// CLOCK is lit: other gear gets start, stop and tempo from this device.
+    var sendsClock = UserDefaults.standard.bool(forKey: "midiSendsClock")
+    @ObservationIgnored var midiOutput: MidiOutput?
+    @ObservationIgnored var clockTask: Task<Void, Never>?
     /// Fed many times a second; nothing on screen reads it.
     @ObservationIgnored var clock = ClockFollower()
     var midiSourceCount = 0
@@ -785,11 +789,13 @@ final class DeviceState {
             engine.stop()
             isPlaying = false
             isRecording = false
+            stopClock()
             say(String(localized: "Play"), String(localized: "Stopped"))
         } else {
             sendPattern()
             engine.play(fromTick: 0)
             isPlaying = true
+            startClock(afterBeats: 0)
             say(String(localized: "Play"), String(localized: "Playing"))
         }
     }
@@ -808,6 +814,7 @@ final class DeviceState {
             sendPattern()
             engine.play(fromTick: -Pattern.ticksPerBar)
             isPlaying = true
+            startClock(afterBeats: 4)
             say(String(localized: "Record"), String(localized: "Four clicks, then tap pads"))
         }
     }

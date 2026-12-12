@@ -8,13 +8,15 @@ struct StepKeys: View {
     let playhead: Int?
     /// Labels the step the lock knobs work on.
     var marksSelection = false
+    /// Which of the sixteen visible keys to draw, so a panel can put other keys between rows.
+    var range = 0..<16
 
     var body: some View {
         let pattern = state.selectedPattern
         let padIndex = state.selectedPadIndex
         let trackSteps = state.selectedTrackSteps
         let first = state.visibleBar * 16
-        ForEach(first..<first + 16, id: \.self) { step in
+        ForEach(first + range.lowerBound..<first + range.upperBound, id: \.self) { step in
             DeviceKey(
                 verbatim: String(step + 1),
                 // A word, not a color, marks the step being edited, so it never reads as "on".
@@ -64,14 +66,31 @@ struct StepGridPanel: View {
     }
 }
 
-/// MORE, second page: only the step keys, so they fit above the playing surface on a small body.
+/// MORE, second page: the step keys with one column of tools beside them, so a long
+/// pattern can be paged and cleared without leaving the page, even on a small body.
 struct StepKeysPanel: View {
     @Environment(DeviceState.self) private var state
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: !state.isPlaying)) { _ in
-            UnitGrid(columns: 4) {
-                StepKeys(playhead: state.isPlaying ? state.playheadStep() : nil, marksSelection: true)
+            let playhead = state.isPlaying ? state.playheadStep() : nil
+            UnitGrid(columns: 5) {
+                StepKeys(playhead: playhead, marksSelection: true, range: 0..<4)
+                DeviceKey("Bar", symbol: "rectangle.split.3x1") {
+                    state.showNextBar()
+                }
+                StepKeys(playhead: playhead, marksSelection: true, range: 4..<8)
+                DeviceKey("Bars", symbol: "plus.rectangle.on.rectangle") {
+                    state.cycleBars()
+                }
+                StepKeys(playhead: playhead, marksSelection: true, range: 8..<12)
+                DeviceKey("Click", symbol: "metronome", isLit: state.metronomeOn) {
+                    state.toggleMetronome()
+                }
+                StepKeys(playhead: playhead, marksSelection: true, range: 12..<16)
+                DeviceKey("Clear", symbol: "trash") {
+                    state.clearPattern()
+                }
             }
         }
     }

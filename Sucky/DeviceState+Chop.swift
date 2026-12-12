@@ -5,9 +5,10 @@ import Sequencer
 
 /// Cutting one sound across the pads and fitting a sound to the tempo.
 extension DeviceState {
-    /// Spreads the selected pad's sound over all twelve pads of the group, one piece each.
+    /// Cuts the selected pad's sound across the pads of the group: at its hits when it has
+    /// clear ones, such as a drum loop, and into twelve equal pieces when it does not.
     func sliceAcrossPads() {
-        guard let source = selectedPad, let id = source.sampleID,
+        guard let source = selectedPad, let id = source.sampleID, let buffer = buffers[id],
               let groupIndex = project.groups.firstIndex(where: { $0.id == selectedGroup })
         else {
             say(String(localized: "Slice"), String(localized: "This pad is empty"))
@@ -15,18 +16,25 @@ extension DeviceState {
         }
         history.record(project)
         let count = project.groups[groupIndex].pads.count
-        for position in project.groups[groupIndex].pads.indices {
+        let hits = Onsets.find(in: buffer.copySamples(), sampleRate: buffer.sampleRate, limit: count)
+        // Fewer than four hits is not a loop worth cutting by ear; equal pieces serve better.
+        let cutsAtHits = hits.count >= 4
+        let starts = cutsAtHits ? hits : (0..<count).map { Double($0) / Double(count) }
+        for (position, start) in starts.enumerated() where position < count {
             let index = project.groups[groupIndex].pads[position].index
             project.groups[groupIndex].pads[position] = Pad(
                 index: index,
                 sampleID: id,
-                trimStart: Double(position) / Double(count),
-                trimEnd: Double(position + 1) / Double(count)
+                trimStart: start,
+                trimEnd: position + 1 < starts.count ? starts[position + 1] : 1
             )
         }
         syncEngine()
         scheduleSave()
-        say(String(localized: "Sliced into \(count) pads"), String(localized: "Undo brings the old sounds back"))
+        say(
+            cutsAtHits ? String(localized: "Cut at \(starts.count) hits") : String(localized: "Cut into \(starts.count) equal pieces"),
+            String(localized: "Undo brings the old sounds back")
+        )
     }
 
     /// Stretches the selected pad's sound to a whole number of beats, keeping its pitch.
