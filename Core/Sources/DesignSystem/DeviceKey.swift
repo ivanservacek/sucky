@@ -6,7 +6,6 @@ public struct DeviceKey: View {
         case standard, dark, accent
     }
 
-    @Environment(\.colorway) private var colorway
     @State private var isPressed = false
     private let title: Text
     private let caption: Text?
@@ -50,24 +49,7 @@ public struct DeviceKey: View {
     }
 
     public var body: some View {
-        let palette = colorway.palette
-        let shape = RoundedRectangle(cornerRadius: Metrics.cornerRadius)
-        ZStack {
-            // The well the cap travels into.
-            shape.fill(palette.outline)
-            shape.fill(fill(palette))
-                .overlay { shape.strokeBorder(palette.outline, lineWidth: Metrics.outlineWidth) }
-                .overlay(alignment: .topTrailing) {
-                    if isLit {
-                        Circle().fill(role == .accent ? palette.ink : palette.accent)
-                            .frame(width: 6, height: 6)
-                            .padding(6)
-                    }
-                }
-                .overlay(alignment: .bottomLeading) { legend(palette) }
-                .padding(.bottom, Metrics.keyTravel)
-                .offset(y: isPressed ? Metrics.keyTravel : 0)
-        }
+        KeyCap(title: title, caption: caption, symbol: symbol, role: role, isLit: isLit, isPressed: isPressed)
         .frame(minWidth: Metrics.minimumKeySize, maxWidth: .infinity, minHeight: Metrics.minimumKeySize, maxHeight: .infinity)
         .contentShape(.rect)
         .gesture(
@@ -97,6 +79,38 @@ public struct DeviceKey: View {
         .accessibilityAction {
             onPress()
             onRelease()
+        }
+    }
+}
+
+/// The drawn key: a cap that sinks into its well when pressed, with its legend.
+struct KeyCap: View {
+    @Environment(\.colorway) private var colorway
+    let title: Text
+    let caption: Text?
+    let symbol: String?
+    let role: DeviceKey.Role
+    let isLit: Bool
+    let isPressed: Bool
+
+    var body: some View {
+        let palette = colorway.palette
+        let shape = RoundedRectangle(cornerRadius: Metrics.cornerRadius)
+        ZStack {
+            // The well the cap travels into.
+            shape.fill(palette.outline)
+            shape.fill(fill(palette))
+                .overlay { shape.strokeBorder(palette.outline, lineWidth: Metrics.outlineWidth) }
+                .overlay(alignment: .topTrailing) {
+                    if isLit {
+                        Circle().fill(role == .accent ? palette.ink : palette.accent)
+                            .frame(width: 6, height: 6)
+                            .padding(6)
+                    }
+                }
+                .overlay(alignment: .bottomLeading) { legend(palette) }
+                .padding(.bottom, Metrics.keyTravel)
+                .offset(y: isPressed ? Metrics.keyTravel : 0)
         }
     }
 
@@ -132,6 +146,25 @@ public struct DeviceKey: View {
         case .dark: palette.strongKeyInk
         case .accent: palette.display
         }
+    }
+}
+
+/// Makes a system button, such as a share link, look and feel like a device key.
+/// The style carries the legend, so the button's own label is not drawn.
+public struct DeviceKeyStyle: ButtonStyle {
+    private let title: LocalizedStringResource
+    private let symbol: String?
+
+    public init(_ title: LocalizedStringResource, symbol: String? = nil) {
+        self.title = title
+        self.symbol = symbol
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        KeyCap(title: Text(title), caption: nil, symbol: symbol, role: .standard, isLit: false, isPressed: configuration.isPressed)
+            .frame(minWidth: Metrics.minimumKeySize, maxWidth: .infinity, minHeight: Metrics.minimumKeySize, maxHeight: .infinity)
+            .contentShape(.rect)
+            .accessibilityLabel(Text(title))
     }
 }
 

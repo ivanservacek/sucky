@@ -178,3 +178,26 @@ private struct MainScreenPreview: View {
 #Preview("Files, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
     MainScreenPreview(page: .files)
 }
+
+#Preview("Track, iPad", traits: .fixedLayout(width: 1180, height: 820)) {
+    MainScreenPreview(page: .track)
+}
+
+#Preview("Sound, Mac", traits: .fixedLayout(width: 900, height: 640)) {
+    MainScreenPreview(page: .sound)
+}
+
+#Preview("Steps, Duo open", traits: .fixedLayout(width: 760, height: 700)) {
+    MainScreenPreview(page: .steps)
+        .environment(\.simulatedFold, .vertical)
+}
+
+#Preview("Files, Duo half-folded", traits: .fixedLayout(width: 700, height: 760)) {
+    MainScreenPreview(page: .files)
+        .environment(\.simulatedFold, .horizontal)
+}
+
+#Preview("Sound, Duo open", traits: .fixedLayout(width: 760, height: 700)) {
+    MainScreenPreview(page: .sound)
+        .environment(\.simulatedFold, .vertical)
+}

@@ -3,6 +3,8 @@ import Foundation
 import Model
 import Sequencer
 import Storage
+import CoreTransferable
+import UniformTypeIdentifiers
 
 /// Export: one pass of the loop, rendered faster than real time into a sound file.
 extension DeviceState {
@@ -40,6 +42,20 @@ extension DeviceState {
         say(String(localized: "Export"), saved ? String(localized: "Saved") : String(localized: "Cancelled"))
     }
 
+    /// Renders the loop for the share sheet, which asks for the file only once the user
+    /// has picked where it goes.
+    func renderLoopForSharing() async -> URL? {
+        let hasNotes = project.patterns.contains { !$0.notes.isEmpty }
+        guard hasNotes || isAmbient else {
+            say(String(localized: "Share"), String(localized: "Record a beat first"))
+            return nil
+        }
+        say(String(localized: "Share"), String(localized: "Rendering the loop"))
+        let url = await renderLoopToFile()
+        say(String(localized: "Share"), url == nil ? String(localized: "Could not write the file") : String(localized: "Ready"))
+        return url
+    }
+
     private func renderLoopToFile() async -> URL? {
         // A second engine with the same sounds and settings, so the live one keeps playing.
         let offline = SamplerEngine(offlineSampleRate: Self.exportSampleRate)
@@ -65,6 +81,22 @@ extension DeviceState {
             return url
         } catch {
             return nil
+        }
+    }
+}
+
+/// The loop as a sound file, made at the moment the share sheet needs it.
+struct SharedLoop: Transferable {
+    let state: DeviceState
+
+    enum Failure: Error {
+        case nothingToShare
+    }
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .wav) { loop in
+            guard let url = await loop.state.renderLoopForSharing() else { throw Failure.nothingToShare }
+            return SentTransferredFile(url)
         }
     }
 }

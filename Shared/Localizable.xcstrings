@@ -2221,6 +2221,16 @@
           }
         }
       }
+    },
+    "Share": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdieľať"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
