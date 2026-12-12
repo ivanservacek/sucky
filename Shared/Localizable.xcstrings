@@ -1,1748 +1,1751 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%lld beats per minute": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld úderov za minútu"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld beats per minute" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld úderov za minútu"
           }
         }
       }
     },
-    "%lld semitones": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld poltónov"
+    "%lld min" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
           }
         }
       }
     },
-    "Allow it in Settings to record": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Povoľ ho v Nastaveniach"
+    "%lld semitones" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld poltónov"
           }
         }
       }
     },
-    "Ambient": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ambient"
+    "%lld semitones up" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld poltónov vyššie"
           }
         }
       }
     },
-    "Audio": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zvuk"
+    "%lld spread evenly" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rovnomerne"
           }
         }
       }
     },
-    "BPM": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BPM"
+    "%lld steps later" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %lld krokov neskôr"
           }
         }
       }
     },
-    "Choke": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choke"
+    "%lld steps, then repeats" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld krokov, potom znova"
           }
         }
       }
     },
-    "Clear": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vymazať"
+    "All knobs forgotten" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všetky gombíky zabudnuté"
           }
         }
       }
     },
-    "Click": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klik"
+    "Allow it in Settings to record" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoľ ho v Nastaveniach"
           }
         }
       }
     },
-    "Closed": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zatvorené"
+    "Ambient" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambient"
           }
         }
       }
     },
-    "Could not read that file": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Súbor sa nedá prečítať"
+    "Audio" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuk"
           }
         }
       }
     },
-    "Could not start sound": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zvuk sa nepodarilo spustiť"
+    "BPM" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BPM"
           }
         }
       }
     },
-    "Cuts other choke pads": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preruší ostatné choke pady"
+    "Cancelled" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušené"
           }
         }
       }
     },
-    "Done": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hotovo"
+    "Chance" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šanca"
           }
         }
       }
     },
-    "Empty": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prázdny"
+    "Chance %lld percent" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šanca %lld percent"
           }
         }
       }
     },
-    "End": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koniec"
+    "Choke" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choke"
           }
         }
       }
     },
-    "First Beat": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prvý beat"
+    "Chorus" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus"
           }
         }
       }
     },
-    "Four clicks, then tap pads": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Štyri kliknutia, potom ťukaj"
+    "Clear" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vymazať"
           }
         }
       }
     },
-    "FX": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FX"
+    "Click" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik"
           }
         }
       }
     },
-    "Group %@": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skupina %@"
+    "Closed" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatvorené"
           }
         }
       }
     },
-    "Hold": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Držať"
+    "Copy of scene %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kópia scény %lld"
           }
         }
       }
     },
-    "Hold a pad to record into it": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podrž pad a nahraj doň"
+    "Copy to next" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopíruj do ďalšej"
           }
         }
       }
     },
-    "Hold to record": {
-      "extractionState": "stale",
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podrž a nahraj"
+    "Could not read that file" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbor sa nedá prečítať"
           }
         }
       }
     },
-    "Import": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import"
+    "Could not start sound" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuk sa nepodarilo spustiť"
           }
         }
       }
     },
-    "Imported": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importované"
+    "Could not write the file" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbor sa nepodarilo zapísať"
           }
         }
       }
     },
-    "Keep holding and make a sound": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drž a urob zvuk"
+    "Cuts other choke pads" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preruší ostatné choke pady"
           }
         }
       }
     },
-    "Keys": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klávesy"
+    "Delay" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delay"
           }
         }
       }
     },
-    "Level": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hlasitosť"
+    "Density" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hustota"
           }
         }
       }
     },
-    "Loop": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slučka"
+    "Dive" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pád"
           }
         }
       }
     },
-    "Metronome": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metronóm"
+    "Done" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotovo"
           }
         }
       }
     },
-    "Microphone": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mikrofón"
+    "Drift" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drift"
           }
         }
       }
     },
-    "More": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Viac"
+    "Drive" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drive"
           }
         }
       }
     },
-    "No sound input found": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nenašiel sa zvukový vstup"
+    "Drone %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dron %lld"
           }
         }
       }
     },
-    "Nothing to undo": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie je čo vrátiť"
+    "Duck" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duck"
           }
         }
       }
     },
-    "Off": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vypnuté"
+    "Edit" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úprava"
           }
         }
       }
     },
-    "Off. Still playing": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vypnuté. Stále hrá"
+    "Empty" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prázdny"
           }
         }
       }
     },
-    "On": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zapnuté"
+    "Empty. Record or tap steps" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prázdna. Nahraj alebo ťukni kroky"
           }
         }
       }
     },
-    "One shot": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Raz"
+    "End" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koniec"
           }
         }
       }
     },
-    "One sound per pad": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeden zvuk na pad"
+    "Export" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export"
           }
         }
       }
     },
-    "Open": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvorené"
+    "Fader" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fader"
           }
         }
       }
     },
-    "Pad %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pad %lld"
+    "Fader moves" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fader hýbe"
           }
         }
       }
     },
-    "Pad %lld is empty. Hold it to record": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pad %lld je prázdny. Podrž ho a nahraj"
+    "Fader: filter" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fader: filter"
           }
         }
       }
     },
-    "Pads": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pady"
+    "Fader: FX send" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fader: FX send"
           }
         }
       }
     },
-    "Pattern cleared": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pattern vymazaný"
+    "Fader: level" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fader: hlasitosť"
           }
         }
       }
     },
-    "Pitch": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ladenie"
+    "Fader: pitch" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fader: ladenie"
           }
         }
       }
     },
-    "Play": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hrať"
+    "Fades out in %lld minutes" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stíchne o %lld minút"
           }
         }
       }
     },
-    "Play mode": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Režim hrania"
+    "Faster" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rýchlejšie"
           }
         }
       }
     },
-    "Playing": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hrá"
+    "Filter" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
           }
         }
       }
     },
-    "Plays from %lld to %lld percent": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hrá od %lld do %lld percent"
+    "First Beat" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prvý beat"
           }
         }
       }
     },
-    "Press record and tap pads": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stlač nahrať a ťukaj na pady"
+    "Follows MIDI knob %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleduje MIDI gombík %lld"
           }
         }
       }
     },
-    "Ready": {
-      "comment": "Status printed on the device body when the app has launched and is idle.",
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pripravené"
+    "Forever" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stále"
           }
         }
       }
     },
-    "Rec %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nahr %lld"
+    "Forget" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zabudni"
           }
         }
       }
     },
-    "Record": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nahrať"
+    "Four clicks, then tap pads" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Štyri kliknutia, potom ťukaj"
           }
         }
       }
     },
-    "Recorded": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nahrané"
+    "FX" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FX"
           }
         }
       }
     },
-    "Sample": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sample"
+    "FX send" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FX send"
           }
         }
       }
     },
-    "Selected": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vybraná"
+    "Good night" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrú noc"
           }
         }
       }
     },
-    "Start": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Začiatok"
+    "Grain" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrno"
           }
         }
       }
     },
-    "Step %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krok %lld"
+    "Group %@" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skupina %@"
           }
         }
       }
     },
-    "Steps for pad %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kroky pre pad %lld"
+    "Group A pushes the others down" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skupina A stlmí ostatné"
           }
         }
       }
     },
-    "Stop": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop"
+    "Hits" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Údery"
           }
         }
       }
     },
-    "Stopped": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zastavené"
+    "Hold" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Držať"
           }
         }
       }
     },
-    "Swing": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Swing"
+    "Hold a key for an effect" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrž kláves pre efekt"
           }
         }
       }
     },
-    "Tap any pad": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ťukni na pad"
+    "Hold a pad to record into it" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrž pad a nahraj doň"
           }
         }
       }
     },
-    "Tap pads to add them": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ťukaj na pady a pridaj ich"
+    "Hold to record" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrž a nahraj"
           }
         }
       }
     },
-    "Tempo": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo"
+    "Import" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
           }
         }
       }
     },
-    "Too short. Hold the pad longer": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Príliš krátke. Podrž pad dlhšie"
+    "Imported" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importované"
           }
         }
       }
     },
-    "Undo": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Späť"
+    "Keep holding and make a sound" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drž a urob zvuk"
           }
         }
       }
     },
-    "Waveform": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Priebeh"
+    "Keys" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klávesy"
           }
         }
       }
     },
-    "Filter": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filter"
+    "Layer" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrstva"
           }
         }
       }
     },
-    "FX send": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FX send"
+    "Layer %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrstva %lld"
           }
         }
       }
     },
-    "Fader moves": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fader hýbe"
+    "Learn" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uč sa"
           }
         }
       }
     },
-    "Delay": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delay"
+    "Length" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dĺžka"
           }
         }
       }
     },
-    "Reverb": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reverb"
+    "Let go to stop" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pusti a prestane"
           }
         }
       }
     },
-    "Drive": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drive"
+    "Level" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasitosť"
           }
         }
       }
     },
-    "Chorus": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chorus"
+    "Loop" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slučka"
           }
         }
       }
     },
-    "Send effect": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Send efekt"
+    "Loud" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sila"
           }
         }
       }
     },
-    "Duck": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Duck"
+    "Loudness %lld percent" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sila %lld percent"
           }
         }
       }
     },
-    "Group A pushes the others down": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skupina A stlmí ostatné"
+    "Major" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dur"
           }
         }
       }
     },
-    "Squash": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stlač"
+    "Metronome" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metronóm"
           }
         }
       }
     },
-    "Stutter": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stutter"
+    "Microphone" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofón"
           }
         }
       }
     },
-    "Repeat": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opakuj"
+    "MIDI" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI"
           }
         }
       }
     },
-    "Sweep": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sweep"
+    "MIDI and export. Tap to close" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI a export. Ťukni a zavri"
           }
         }
       }
     },
-    "Tape stop": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop pásky"
+    "MIDI devices connected: %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pripojené MIDI zariadenia: %lld"
           }
         }
       }
     },
-    "Dive": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pád"
+    "Minor" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mol"
           }
         }
       }
     },
-    "Let go to stop": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pusti a prestane"
+    "More" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viac"
           }
         }
       }
     },
-    "Tap a pad with a sound first": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Najprv ťukni na pad so zvukom"
+    "Next" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ďalej"
           }
         }
       }
     },
-    "%lld semitones up": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld poltónov vyššie"
+    "No MIDI device connected" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žiadne MIDI zariadenie"
           }
         }
       }
     },
-    "The last pad plays as notes": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posledný pad hrá ako noty"
+    "No sound input found" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenašiel sa zvukový vstup"
           }
         }
       }
     },
-    "Hold a key for an effect": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podrž kláves pre efekt"
+    "Note" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota"
           }
         }
       }
     },
-    "Fader: level": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fader: hlasitosť"
+    "Notes %lld to %lld play the pads" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noty %1$lld až %2$lld hrajú pady"
           }
         }
       }
     },
-    "Fader: pitch": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fader: ladenie"
+    "Nothing to undo" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie je čo vrátiť"
           }
         }
       }
     },
-    "Fader: filter": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fader: filter"
+    "Nothing was recorded" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nič sa nenahralo"
           }
         }
       }
     },
-    "Fader: FX send": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fader: FX send"
+    "Now move a MIDI knob" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz pohni MIDI gombíkom"
           }
         }
       }
     },
-    "Note": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota"
+    "Off" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuté"
           }
         }
       }
     },
-    "Record a sound first": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Najprv nahraj zvuk"
+    "Off. Loops one scene" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyp. Opakuje jednu scénu"
           }
         }
       }
     },
-    "Layer %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vrstva %lld"
+    "Off. Plays forever" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuté. Hrá donekonečna"
           }
         }
       }
     },
-    "Tap a pad. Again to empty": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ťukni na pad. Znova vyprázdni"
+    "Off. Still playing" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuté. Stále hrá"
           }
         }
       }
     },
-    "Minor": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mol"
+    "On" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapnuté"
           }
         }
       }
     },
-    "Major": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dur"
+    "One shot" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raz"
           }
         }
       }
     },
-    "Pentatonic": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pentatonika"
+    "One sound per pad" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden zvuk na pad"
           }
         }
       }
     },
-    "Scale": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stupnica"
+    "Open" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvorené"
           }
         }
       }
     },
-    "Sleep": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spánok"
+    "Open Sucky on iPhone" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvor Sucky na iPhone"
           }
         }
       }
     },
-    "Off. Plays forever": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vypnuté. Hrá donekonečna"
+    "Pad %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad %lld"
           }
         }
       }
     },
-    "Fades out in %lld minutes": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stíchne o %lld minút"
+    "Pad %lld is empty. Hold it to record" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad %lld je prázdny. Podrž ho a nahraj"
           }
         }
       }
     },
-    "Good night": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dobrú noc"
+    "Pad %lld, step %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad %1$lld, krok %2$lld"
           }
         }
       }
     },
-    "Resample": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resample"
+    "Pads" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pady"
           }
         }
       }
     },
-    "Recording ten seconds": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nahráva desať sekúnd"
+    "Pattern cleared" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pattern vymazaný"
           }
         }
       }
     },
-    "Nothing was recorded": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nič sa nenahralo"
+    "Pentatonic" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentatonika"
           }
         }
       }
     },
-    "Drone %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dron %lld"
+    "Pitch" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladenie"
           }
         }
       }
     },
-    "Resampled": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resamplované"
+    "Pitch %lld semitones" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladenie %lld poltónov"
           }
         }
       }
     },
-    "Drift": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drift"
+    "Play" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hrať"
           }
         }
       }
     },
-    "Grain": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zrno"
+    "Play mode" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Režim hrania"
           }
         }
       }
     },
-    "Density": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hustota"
+    "Playing" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hrá"
           }
         }
       }
     },
-    "Spray": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rozptyl"
+    "Plays %lld times" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hrá %lld krát"
           }
         }
       }
     },
-    "Shimmer": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trblet"
+    "Plays from %lld to %lld percent" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hrá od %lld do %lld percent"
           }
         }
       }
     },
-    "Sub": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sub"
+    "Plays the scenes in order" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hrá scény po poradí"
           }
         }
       }
     },
-    "Space": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Priestor"
+    "Press record and tap pads" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stlač nahrať a ťukaj na pady"
           }
         }
       }
     },
-    "Reverse": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opačne"
+    "Prev" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Späť"
           }
         }
       }
     },
-    "%lld min": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld min"
+    "Ready" : {
+      "comment" : "Status printed on the device body when the app has launched and is idle.",
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pripravené"
           }
         }
       }
     },
-    "Forever": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stále"
+    "Rec %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahr %lld"
           }
         }
       }
     },
-    "Layer": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vrstva"
+    "Record" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahrať"
           }
         }
       }
     },
-    "Sound. Tap again for steps": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zvuk. Ťukni znova pre kroky"
+    "Record a beat first" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najprv nahraj rytmus"
           }
         }
       }
     },
-    "Steps. Tap again for track": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kroky. Ťukni znova pre stopu"
+    "Record a sound first" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najprv nahraj zvuk"
           }
         }
       }
     },
-    "Chance": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Šanca"
+    "Recorded" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahrané"
           }
         }
       }
     },
-    "Loud": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sila"
+    "Recording ten seconds" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahráva desať sekúnd"
           }
         }
       }
     },
-    "Length": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dĺžka"
+    "Rendering the loop" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počítam slučku"
           }
         }
       }
     },
-    "Hits": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Údery"
+    "Repeat" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opakuj"
           }
         }
       }
     },
-    "Shift": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posun"
+    "Resample" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resample"
           }
         }
       }
     },
-    "Prev": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Späť"
+    "Resampled" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resamplované"
           }
         }
       }
     },
-    "Next": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ďalej"
+    "Reverb" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverb"
           }
         }
       }
     },
-    "Chance %lld percent": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Šanca %lld percent"
+    "Reverse" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opačne"
           }
         }
       }
     },
-    "Plays %lld times": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hrá %lld krát"
+    "Sample" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample"
           }
         }
       }
     },
-    "Pitch %lld semitones": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ladenie %lld poltónov"
+    "Saved" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložené"
           }
         }
       }
     },
-    "Loudness %lld percent": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sila %lld percent"
+    "Scale" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stupnica"
           }
         }
       }
     },
-    "Track length": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dĺžka stopy"
+    "Scene" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scéna"
           }
         }
       }
     },
-    "%lld steps, then repeats": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld krokov, potom znova"
+    "Scene %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scéna %lld"
           }
         }
       }
     },
-    "%lld spread evenly": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld rovnomerne"
+    "Scene %lld loops" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scéna %lld sa opakuje"
           }
         }
       }
     },
-    "%lld steps later": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O %lld krokov neskôr"
+    "Selected" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybraná"
           }
         }
       }
     },
-    "Pad %lld, step %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pad %1$lld, krok %2$lld"
+    "Send effect" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send efekt"
           }
         }
       }
     },
-    "Edit": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Úprava"
+    "Shift" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posun"
           }
         }
       }
     },
-    "Follows MIDI knob %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleduje MIDI gombík %lld"
+    "Shimmer" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trblet"
           }
         }
       }
     },
-    "Now move a MIDI knob": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teraz pohni MIDI gombíkom"
+    "Sleep" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spánok"
           }
         }
       }
     },
-    "Fader": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fader"
+    "Slower" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomalšie"
           }
         }
       }
     },
-    "Learn": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uč sa"
+    "Song" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skladba"
           }
         }
       }
     },
-    "MIDI": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MIDI"
+    "Song: scenes with notes play in order" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skladba: scény s notami hrajú po poradí"
           }
         }
       }
     },
-    "Forget": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zabudni"
+    "Song. Tap again for MIDI" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skladba. Ťukni znova pre MIDI"
           }
         }
       }
     },
-    "Turn a knob on screen": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otoč gombíkom na displeji"
+    "Sound. Tap again for steps" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuk. Ťukni znova pre kroky"
           }
         }
       }
     },
-    "All knobs forgotten": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Všetky gombíky zabudnuté"
+    "Space" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priestor"
           }
         }
       }
     },
-    "No MIDI device connected": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Žiadne MIDI zariadenie"
+    "Spray" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozptyl"
           }
         }
       }
     },
-    "MIDI devices connected: %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pripojené MIDI zariadenia: %lld"
+    "Squash" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stlač"
           }
         }
       }
     },
-    "Notes %lld to %lld play the pads": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noty %1$lld až %2$lld hrajú pady"
+    "Start" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začiatok"
           }
         }
       }
     },
-    "Transport": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prehrávanie"
+    "Step %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krok %lld"
           }
         }
       }
     },
-    "Open Sucky on iPhone": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otvor Sucky na iPhone"
+    "Steps for pad %lld" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kroky pre pad %lld"
           }
         }
       }
     },
-    "Slower": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pomalšie"
+    "Steps. Tap again for track" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kroky. Ťukni znova pre stopu"
           }
         }
       }
     },
-    "Faster": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rýchlejšie"
+    "Stop" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
           }
         }
       }
     },
-    "Export": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export"
+    "Stopped" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavené"
           }
         }
       }
     },
-    "Record a beat first": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Najprv nahraj rytmus"
+    "Stutter" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stutter"
           }
         }
       }
     },
-    "Rendering the loop": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Počítam slučku"
+    "Sub" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sub"
           }
         }
       }
     },
-    "Could not write the file": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Súbor sa nepodarilo zapísať"
+    "Sweep" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sweep"
           }
         }
       }
     },
-    "Saved": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uložené"
+    "Swing" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swing"
           }
         }
       }
     },
-    "Cancelled": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zrušené"
+    "Tap a pad with a sound first" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najprv ťukni na pad so zvukom"
           }
         }
       }
     },
-    "MIDI and export. Tap to close": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MIDI a export. Ťukni a zavri"
+    "Tap a pad. Again to empty" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni na pad. Znova vyprázdni"
           }
         }
       }
     },
-    "Track. Tap again for song": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopa. Ťukni znova pre skladbu"
+    "Tap any pad" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni na pad"
           }
         }
       }
     },
-    "Song. Tap again for MIDI": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skladba. Ťukni znova pre MIDI"
+    "Tap pads to add them" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukaj na pady a pridaj ich"
           }
         }
       }
     },
-    "Scene %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scéna %lld"
+    "Tape stop" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop pásky"
           }
         }
       }
     },
-    "Empty. Record or tap steps": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prázdna. Nahraj alebo ťukni kroky"
+    "Tempo" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo"
           }
         }
       }
     },
-    "Copy of scene %lld": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kópia scény %lld"
+    "The last pad plays as notes" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posledný pad hrá ako noty"
           }
         }
       }
     },
-    "Song": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skladba"
+    "Too short. Hold the pad longer" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Príliš krátke. Podrž pad dlhšie"
           }
         }
       }
     },
-    "Plays the scenes in order": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hrá scény po poradí"
+    "Track length" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dĺžka stopy"
           }
         }
       }
     },
-    "Off. Loops one scene": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vyp. Opakuje jednu scénu"
+    "Track. Tap again for song" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopa. Ťukni znova pre skladbu"
           }
         }
       }
     },
-    "Song: scenes with notes play in order": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skladba: scény s notami hrajú po poradí"
+    "Transport" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prehrávanie"
           }
         }
       }
     },
-    "Scene %lld loops": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scéna %lld sa opakuje"
+    "Turn a knob on screen" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otoč gombíkom na displeji"
           }
         }
       }
     },
-    "Scene": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scéna"
+    "Undo" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Späť"
           }
         }
       }
     },
-    "Copy to next": {
-      "localizations": {
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopíruj do ďalšej"
+    "Waveform" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priebeh"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
