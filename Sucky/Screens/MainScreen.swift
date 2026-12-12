@@ -21,6 +21,8 @@ struct MainScreen: View {
                 if showsPanel {
                     if state.showsMore {
                         switch state.morePage {
+                        case .menu: MoreMenuPanel()
+                        case .files: FilesPanel()
                         case .sound: PadEditorPanel()
                         case .steps: StepKeysPanel()
                         case .track: TrackToolsPanel()
@@ -82,13 +84,14 @@ private struct MainScreenPreview: View {
     @State private var state: DeviceState
 
     /// The state is prepared before the first frame, so snapshots never catch a transition.
-    init(ambient: Bool = false, more: Int = 0) {
+    init(ambient: Bool = false, page: DeviceState.MorePage? = nil) {
         let state = DeviceState()
         if ambient { state.colorway = .darkAmbient }
-        // Each press of MORE moves one page on: sound, steps, track.
-        for _ in 0..<more { state.toggleMore() }
-        if more > 1 {
-            for step in [0, 4, 6, 12] { state.toggleStep(step) }
+        if let page {
+            if page == .steps || page == .track {
+                for step in [0, 4, 6, 12] { state.toggleStep(step) }
+            }
+            state.open(page)
         }
         _state = State(initialValue: state)
     }
@@ -135,35 +138,43 @@ private struct MainScreenPreview: View {
 }
 
 #Preview("More, iPhone", traits: .fixedLayout(width: 393, height: 760)) {
-    MainScreenPreview(more: 1)
+    MainScreenPreview(page: .sound)
 }
 
 #Preview("More, Duo half-folded", traits: .fixedLayout(width: 700, height: 760)) {
-    MainScreenPreview(more: 1)
+    MainScreenPreview(page: .sound)
         .environment(\.simulatedFold, .horizontal)
 }
 
 #Preview("More, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
-    MainScreenPreview(more: 1)
+    MainScreenPreview(page: .sound)
 }
 
 #Preview("Steps, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
-    MainScreenPreview(more: 2)
+    MainScreenPreview(page: .steps)
 }
 
 #Preview("Track, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
-    MainScreenPreview(more: 3)
+    MainScreenPreview(page: .track)
 }
 
 #Preview("Track, Duo half-folded", traits: .fixedLayout(width: 700, height: 760)) {
-    MainScreenPreview(more: 3)
+    MainScreenPreview(page: .track)
         .environment(\.simulatedFold, .horizontal)
 }
 
 #Preview("Song, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
-    MainScreenPreview(more: 4)
+    MainScreenPreview(page: .song)
 }
 
 #Preview("MIDI, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
-    MainScreenPreview(more: 5)
+    MainScreenPreview(page: .midi)
+}
+
+#Preview("More menu, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
+    MainScreenPreview(page: .menu)
+}
+
+#Preview("Files, Duo closed", traits: .fixedLayout(width: 382, height: 657)) {
+    MainScreenPreview(page: .files)
 }

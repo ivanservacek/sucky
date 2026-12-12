@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// MORE, fourth page: what is plugged in, teaching MIDI knobs to move controls, and export.
+/// MORE, fourth page: what is plugged in, and teaching MIDI knobs to move controls.
 struct MidiPanel: View {
     @Environment(DeviceState.self) private var state
 
@@ -19,15 +19,12 @@ struct MidiPanel: View {
                 }
             }
             Spacer(minLength: 0)
-            UnitGrid(columns: 3) {
+            UnitGrid(columns: 2) {
                 DeviceKey("Learn", symbol: "dial.medium", isLit: state.isLearning) {
                     state.toggleLearn()
                 }
                 DeviceKey("Forget", symbol: "trash") {
                     state.forgetControls()
-                }
-                DeviceKey("Export", symbol: "square.and.arrow.up", isLit: state.isExporting) {
-                    state.exportLoop()
                 }
             }
             .frame(minHeight: Metrics.minimumKeySize, maxHeight: 76)

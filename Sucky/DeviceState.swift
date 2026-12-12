@@ -25,7 +25,7 @@ final class DeviceState {
 
     /// What the MORE key shows; each press moves to the next page, then closes.
     enum MorePage {
-        case sound, steps, track, song, midi
+        case menu, sound, steps, track, song, midi, files
     }
 
     /// On-screen controls a MIDI knob can be taught to move.
@@ -40,7 +40,7 @@ final class DeviceState {
     var isPlaying = false
     var isRecording = false
     var showsMore = false
-    private(set) var morePage: MorePage = .sound
+    private(set) var morePage: MorePage = .menu
     /// The step the lock knobs work on: the one touched last.
     var selectedStep = 0
     /// How far the SHIFT knob has moved the selected track.
@@ -64,6 +64,16 @@ final class DeviceState {
     let engine = SamplerEngine()
     /// The connection to the watch app, where there is one.
     var remote: RemoteLink?
+    /// Where the projects live, once it is known whether iCloud Drive is available.
+    var library: ProjectLibrary?
+    var isCloudLibrary = false
+    /// The package the open project saves into.
+    var currentPackage: URL?
+    var projectNames: [String] = []
+    /// DELETE was tapped once and waits for the second tap.
+    var deleteArmed = false
+    /// The synthesized kit, kept so a new or reopened project gets its sounds at once.
+    var factoryBuffers: [String: SampleBuffer] = [:]
     var midi: MidiInput?
     var midiSourceCount = 0
     /// LEARN is lit: the next on-screen knob touched and the next MIDI knob moved get tied together.
@@ -72,11 +82,11 @@ final class DeviceState {
     /// MIDI controller number to the control it moves.
     var controlMap: [Int: LearnTarget] = [:]
     private let recorder = SampleRecorder()
-    private var buffers: [Sample.ID: SampleBuffer] = [:]
-    private var peaks: [Sample.ID: [Float]] = [:]
-    private var recordingCount = 0
-    private var savedFiles: Set<String> = []
-    private var pendingSave: Task<Void, Never>?
+    var buffers: [Sample.ID: SampleBuffer] = [:]
+    var peaks: [Sample.ID: [Float]] = [:]
+    var recordingCount = 0
+    var savedFiles: Set<String> = []
+    var pendingSave: Task<Void, Never>?
     private var lastContinuousEdit: (key: String, time: Date)?
     /// The layer waiting for a pad to be frozen into it.
     private(set) var armedLayer: Int?
@@ -124,39 +134,25 @@ final class DeviceState {
         engine.setMasterLevel(level)
         engine.setTempo(project.tempo)
         engine.setMetronome(metronomeOn)
-        let rendered = await Self.renderFactoryKit(sampleRate: engine.sampleRate)
-        var stored: [String: SampleBuffer] = [:]
-        if let saved = await Self.loadSaved() {
-            project = saved.project
-            stored = saved.audio
-            savedFiles = Set(saved.audio.keys)
-            recordingCount = project.samples.count
-        }
-        for sample in project.samples {
-            if let buffer = rendered[sample.fileName] ?? stored[sample.fileName] {
-                install(buffer, for: sample.id)
-            }
-        }
-        syncEngine()
+        factoryBuffers = await Self.renderFactoryKit(sampleRate: engine.sampleRate)
+        await openLibrary()
     }
 
     // MARK: Saving
 
-    /// The single project the app keeps until documents arrive: it reopens where the user left off.
-    private nonisolated static var packageURL: URL {
-        URL.applicationSupportDirectory.appending(path: "Current.\(ProjectPackageLayout.fileExtension)", directoryHint: .isDirectory)
-    }
-
     @concurrent
-    private nonisolated static func loadSaved() async -> (project: Project, audio: [String: SampleBuffer])? {
-        guard let loaded = try? ProjectStore.load(from: packageURL) else { return nil }
+    nonisolated static func loadSaved(from package: URL) async -> (project: Project, audio: [String: SampleBuffer])? {
+        guard let loaded = try? ProjectStore.coordinatedLoad(from: package) else { return nil }
         let audio = loaded.audio.mapValues { SampleBuffer(samples: $0.samples, sampleRate: $0.sampleRate) }
         return (loaded.project, audio)
     }
 
+    /// Writes the project, then clears out sample files nothing refers to any more.
+    /// Returns the removed file names, or nil when the write failed.
     @concurrent
-    private nonisolated static func write(_ project: Project, audio: [String: StoredAudio]) async -> Bool {
-        (try? ProjectStore.save(project, audio: audio, to: packageURL)) != nil
+    private nonisolated static func write(_ project: Project, audio: [String: StoredAudio], to package: URL) async -> [String]? {
+        guard (try? ProjectStore.coordinatedSave(project, audio: audio, to: package)) != nil else { return nil }
+        return ProjectLibrary.removeOrphans(in: package, keeping: Set(project.samples.map(\.fileName)))
     }
 
     /// Saves shortly after the last change, so a burst of edits writes once.
@@ -170,13 +166,16 @@ final class DeviceState {
     }
 
     func saveNow() async {
+        guard let package = currentPackage else { return }
         var audio: [String: StoredAudio] = [:]
         for sample in project.samples where !savedFiles.contains(sample.fileName) && !sample.fileName.hasPrefix("factory-") {
             guard let buffer = buffers[sample.id] else { continue }
             audio[sample.fileName] = StoredAudio(samples: buffer.copySamples(), sampleRate: buffer.sampleRate)
         }
-        if await Self.write(project, audio: audio) {
+        if let removed = await Self.write(project, audio: audio, to: package) {
             savedFiles.formUnion(audio.keys)
+            // Undo may bring a removed sound back; it then has to be written again.
+            savedFiles.subtract(removed)
         }
     }
 
@@ -610,7 +609,7 @@ final class DeviceState {
 
     // MARK: Sampling
 
-    private func install(_ buffer: SampleBuffer, for id: Sample.ID) {
+    func install(_ buffer: SampleBuffer, for id: Sample.ID) {
         buffers[id] = buffer
         peaks[id] = buffer.peaks(count: 96)
     }
@@ -920,31 +919,35 @@ final class DeviceState {
         engine.setAmbientScale(settings.scale.ratios)
     }
 
+    /// MORE opens a menu of pages; from a page it goes back to the menu, from the menu it closes.
     func toggleMore() {
         let title = String(localized: "More")
-        guard showsMore else {
+        isLearning = false
+        deleteArmed = false
+        if !showsMore {
             showsMore = true
-            morePage = .sound
-            say(title, String(localized: "Sound. Tap again for steps"))
-            return
-        }
-        switch morePage {
-        case .sound:
-            morePage = .steps
-            say(title, String(localized: "Steps. Tap again for track"))
-        case .steps:
-            morePage = .track
-            say(title, String(localized: "Track. Tap again for song"))
-        case .track:
-            morePage = .song
-            say(title, String(localized: "Song. Tap again for MIDI"))
-        case .song:
-            morePage = .midi
-            say(title, String(localized: "MIDI and export. Tap to close"))
-        case .midi:
-            isLearning = false
+            morePage = .menu
+            say(title, String(localized: "Pick a page"))
+        } else if morePage == .menu {
             showsMore = false
             say(title, String(localized: "Closed"))
+        } else {
+            morePage = .menu
+            say(title, String(localized: "Back to the pages"))
+        }
+    }
+
+    func open(_ page: MorePage) {
+        showsMore = true
+        morePage = page
+        switch page {
+        case .menu: say(String(localized: "More"), String(localized: "Pick a page"))
+        case .sound: say(String(localized: "Sound"), String(localized: "Shape the pad touched last"))
+        case .steps: say(String(localized: "Steps"), String(localized: "Tap steps on and off"))
+        case .track: say(String(localized: "Track"), String(localized: "Knobs edit the marked step"))
+        case .song: say(String(localized: "Song"), String(localized: "Four scenes. Copy, then change"))
+        case .midi: say(String(localized: "MIDI"), String(localized: "Teach knobs, see devices"))
+        case .files: say(String(localized: "Files"), project.name)
         }
     }
 
