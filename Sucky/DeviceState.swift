@@ -366,7 +366,7 @@ final class DeviceState {
         stepPage = min(stepPage, next - 1)
         trackShift = min(trackShift, selectedTrackSteps - 1)
         sendPattern()
-        say(String(localized: "Pattern length"), String(localized: "\(next) bars"))
+        say(String(localized: "Pattern length"), next == 1 ? String(localized: "One bar") : String(localized: "\(next) bars"))
     }
 
     /// Flips the step keys to the next bar of a longer pattern.
