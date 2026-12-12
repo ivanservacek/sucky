@@ -82,3 +82,29 @@ import Testing
     #expect(reported.count == 1)
     #expect(abs((reported.first ?? 0) - 100) < 0.01)
 }
+
+@Test(arguments: [0.75, 1.5])
+func stretchChangesLengthButNotPitch(ratio: Double) {
+    let rate = 48_000.0
+    let tone = (0..<48_000).map { Float(sin(2 * Double.pi * 220 * Double($0) / rate)) * 0.8 }
+    let stretched = TimeStretch.stretch(tone, ratio: ratio)
+    #expect(stretched.count == Int(48_000 * ratio))
+    func crossings(_ samples: [Float]) -> Int {
+        zip(samples, samples.dropFirst()).count { $0 < 0 && $1 >= 0 }
+    }
+    // Same pitch means the same number of cycles per second.
+    let cyclesPerSecond = Double(crossings(stretched)) / (Double(stretched.count) / rate)
+    #expect(abs(cyclesPerSecond - 220) < 4)
+    let loudness = sqrt(stretched.reduce(0) { $0 + $1 * $1 } / Float(stretched.count))
+    #expect(abs(loudness - 0.8 / Float(2).squareRoot()) < 0.06)
+    #expect(stretched.allSatisfy { $0.isFinite && abs($0) <= 1 })
+}
+
+@Test func fitPicksTheNearestWholeBeats() {
+    // 1.9 seconds at 120 is 3.8 beats: stretch a little to make four.
+    let fit = TimeStretch.fit(seconds: 1.9, tempo: 120)
+    #expect(fit.beats == 4)
+    #expect(abs(fit.ratio - 4 / 3.8) < 0.0001)
+    #expect(TimeStretch.fit(seconds: 0.5, tempo: 120).beats == 1)
+    #expect(TimeStretch.stretch([0, 1, 0], ratio: 2) == [0, 1, 0])
+}

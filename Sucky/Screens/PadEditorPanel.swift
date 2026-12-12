@@ -8,33 +8,49 @@ struct PadEditorPanel: View {
 
     var body: some View {
         let pad = state.selectedPad ?? Pad(index: state.selectedPadIndex)
-        VStack(alignment: .leading, spacing: Metrics.gridSpacing) {
-            if pad.isEmpty {
-                PrintedLabel("Pad \(pad.index + 1) is empty. Hold it to record")
-            } else {
-                PrintedLabel(verbatim: "\(pad.index + 1) \(state.name(of: pad) ?? "")")
-            }
-            WaveformView(peaks: state.selectedPeaks, start: pad.trimStart, end: pad.trimEnd)
-            UnitGrid(columns: 4) {
-                Knob("Start", value: trimBinding(\.trimStart, title: String(localized: "Start")))
-                Knob("End", value: trimBinding(\.trimEnd, title: String(localized: "End")))
-                Knob("Pitch", value: pitchBinding)
-                DeviceKey("Import", symbol: "square.and.arrow.down") {
-                    state.showsImporter = true
+        // Three rows of controls come first. The label and the waveform appear when there is room.
+        let controls = 3 * Metrics.minimumKeySize + 2 * Metrics.gridSpacing
+        return GeometryReader { proxy in
+            VStack(alignment: .leading, spacing: Metrics.gridSpacing) {
+                let showsWaveform = proxy.size.height >= controls + 60
+                if showsWaveform {
+                    if pad.isEmpty {
+                        PrintedLabel("Pad \(pad.index + 1) is empty. Hold it to record")
+                    } else {
+                        PrintedLabel(verbatim: "\(pad.index + 1) \(state.name(of: pad) ?? "")")
+                    }
+                    WaveformView(peaks: state.selectedPeaks, start: pad.trimStart, end: pad.trimEnd)
                 }
-                modeKey("One shot", .oneShot, pad)
-                modeKey("Hold", .gate, pad)
-                modeKey("Loop", .loop, pad)
-                DeviceKey("Choke", isLit: pad.chokeGroup != nil) {
-                    state.editSelectedPad(
-                        String(localized: "Choke"),
-                        pad.chokeGroup == nil ? String(localized: "Cuts other choke pads") : String(localized: "Off"),
-                        undoable: true
-                    ) { $0.chokeGroup = $0.chokeGroup == nil ? 1 : nil }
+                UnitGrid(columns: 4) {
+                    Knob("Start", value: trimBinding(\.trimStart, title: String(localized: "Start")))
+                    Knob("End", value: trimBinding(\.trimEnd, title: String(localized: "End")))
+                    Knob("Pitch", value: pitchBinding)
+                    DeviceKey("Import", symbol: "square.and.arrow.down") {
+                        state.showsImporter = true
+                    }
+                    modeKey("One shot", .oneShot, pad)
+                    modeKey("Hold", .gate, pad)
+                    modeKey("Loop", .loop, pad)
+                    DeviceKey("Choke", isLit: pad.chokeGroup != nil) {
+                        state.editSelectedPad(
+                            String(localized: "Choke"),
+                            pad.chokeGroup == nil ? String(localized: "Cuts other choke pads") : String(localized: "Off"),
+                            undoable: true
+                        ) { $0.chokeGroup = $0.chokeGroup == nil ? 1 : nil }
+                    }
+                    DeviceKey("Slice", symbol: "scissors") {
+                        state.sliceAcrossPads()
+                    }
+                    .unitSpan(2)
+                    DeviceKey("Fit", symbol: "arrow.left.and.right", isLit: state.isStretching) {
+                        state.fitToTempo()
+                    }
+                    .unitSpan(2)
                 }
+                // With room to spare, the waveform gets a real share of it.
+                .frame(minHeight: controls, maxHeight: showsWaveform ? max(controls, proxy.size.height * 0.7) : .infinity)
+                .layoutPriority(1)
             }
-            // The waveform gives way first; the two rows of controls keep their full size.
-            .frame(minHeight: 2 * Metrics.minimumKeySize + Metrics.gridSpacing)
         }
     }
 

@@ -2061,6 +2061,96 @@
           }
         }
       }
+    },
+    "Slice": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krájaj"
+          }
+        }
+      }
+    },
+    "Fit": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do tempa"
+          }
+        }
+      }
+    },
+    "This pad is empty": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento pad je prázdny"
+          }
+        }
+      }
+    },
+    "Sliced into %lld pads": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozkrájané na %lld padov"
+          }
+        }
+      }
+    },
+    "Undo brings the old sounds back": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Späť vráti pôvodné zvuky"
+          }
+        }
+      }
+    },
+    "Already %lld beats long": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Už trvá %lld dôb"
+          }
+        }
+      }
+    },
+    "Too far from the tempo": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Príliš ďaleko od tempa"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pracujem"
+          }
+        }
+      }
+    },
+    "Now %lld beats at this tempo": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz %lld dôb v tomto tempe"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

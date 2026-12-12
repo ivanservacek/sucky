@@ -77,6 +77,8 @@ final class DeviceState {
     var deleteArmed = false
     /// The synthesized kit, kept so a new or reopened project gets its sounds at once.
     var factoryBuffers: [String: SampleBuffer] = [:]
+    /// A sound is being fitted to the tempo in the background.
+    var isStretching = false
     var midi: MidiInput?
     /// Fed many times a second; nothing on screen reads it.
     @ObservationIgnored var clock = ClockFollower()
@@ -687,14 +689,21 @@ final class DeviceState {
     }
 
     /// Puts new audio on a pad, replacing whatever was there.
-    private func assign(_ buffer: SampleBuffer, named name: String, toPad index: Int, audition: Bool = true) {
+    /// With `keeping`, the pad holds on to its play mode, pitch and choke.
+    func assign(_ buffer: SampleBuffer, named name: String, toPad index: Int, audition: Bool = true, keeping old: Pad? = nil) {
         guard let groupIndex = project.groups.firstIndex(where: { $0.id == selectedGroup }),
               let padIndex = project.groups[groupIndex].pads.firstIndex(where: { $0.index == index })
         else { return }
         history.record(project)
         let sample = Sample(name: name, fileName: "\(UUID().uuidString).wav")
         project.samples.append(sample)
-        project.groups[groupIndex].pads[padIndex] = Pad(index: index, sampleID: sample.id)
+        var pad = Pad(index: index, sampleID: sample.id)
+        if let old {
+            pad.playMode = old.playMode
+            pad.pitch = old.pitch
+            pad.chokeGroup = old.chokeGroup
+        }
+        project.groups[groupIndex].pads[padIndex] = pad
         install(buffer, for: sample.id)
         let slot = SamplerEngine.slot(group: selectedGroup, pad: index)
         engine.load(buffer, slot: slot)

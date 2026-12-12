@@ -32,6 +32,10 @@ extension DeviceState {
     }
 
     func exportFinished(saved: Bool) {
+        // A saved file was moved to where the user chose; a cancelled one is still in the way.
+        if !saved, let url = exportURL {
+            try? FileManager.default.removeItem(at: url)
+        }
         exportURL = nil
         say(String(localized: "Export"), saved ? String(localized: "Saved") : String(localized: "Cancelled"))
     }
