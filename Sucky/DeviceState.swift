@@ -77,6 +77,10 @@ final class DeviceState {
     var deleteArmed = false
     /// The synthesized kit, kept so a new or reopened project gets its sounds at once.
     var factoryBuffers: [String: SampleBuffer] = [:]
+    /// Every sound ever recorded or imported, kept across projects. Opened on first use.
+    @ObservationIgnored lazy var sounds = SoundLibrary()
+    /// Where SOUND + and SOUND - last stopped in the list of sounds.
+    var browsePosition: Int?
     /// A sound is being fitted to the tempo in the background.
     var isStretching = false
     var midi: MidiInput?
@@ -179,11 +183,11 @@ final class DeviceState {
     func saveNow() async {
         guard let package = currentPackage else { return }
         var audio: [String: StoredAudio] = [:]
-        for sample in project.samples where !savedFiles.contains(sample.fileName) && !sample.fileName.hasPrefix("factory-") {
+        for sample in project.withoutUnusedSamples().samples where !savedFiles.contains(sample.fileName) && !sample.fileName.hasPrefix("factory-") {
             guard let buffer = buffers[sample.id] else { continue }
             audio[sample.fileName] = StoredAudio(samples: buffer.copySamples(), sampleRate: buffer.sampleRate)
         }
-        if let removed = await Self.write(project, audio: audio, to: package) {
+        if let removed = await Self.write(project.withoutUnusedSamples(), audio: audio, to: package) {
             savedFiles.formUnion(audio.keys)
             // Undo may bring a removed sound back; it then has to be written again.
             savedFiles.subtract(removed)
@@ -750,6 +754,7 @@ final class DeviceState {
         recordingCount += 1
         let name = String(localized: "Rec \(recordingCount)")
         assign(buffer, named: name, toPad: pad.index)
+        remember(buffer, named: name)
         say(String(localized: "Pad \(pad.index + 1)"), String(localized: "Recorded"))
     }
 
@@ -762,6 +767,7 @@ final class DeviceState {
         do {
             let buffer = try SampleBuffer(contentsOf: url)
             assign(buffer, named: url.deletingPathExtension().lastPathComponent, toPad: index)
+            remember(buffer, named: url.deletingPathExtension().lastPathComponent)
             say(String(localized: "Pad \(index + 1)"), String(localized: "Imported"))
         } catch {
             say(String(localized: "Import"), String(localized: "Could not read that file"))

@@ -2191,6 +2191,36 @@
           }
         }
       }
+    },
+    "Sound −": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvuk −"
+          }
+        }
+      }
+    },
+    "Sound +": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvuk +"
+          }
+        }
+      }
+    },
+    "Sound %lld of %lld": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvuk %1$lld z %2$lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

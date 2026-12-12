@@ -79,6 +79,15 @@ public struct Project: Codable, Sendable, Hashable, Identifiable {
 }
 
 extension Project {
+    /// The project without sounds no pad plays any more, as it should be written to disk.
+    /// The live project keeps them, so undo can still bring a replaced sound back.
+    public func withoutUnusedSamples() -> Project {
+        let used = Set(groups.flatMap(\.pads).compactMap(\.sampleID))
+        var copy = self
+        copy.samples.removeAll { !used.contains($0.id) }
+        return copy
+    }
+
     public func sample(_ id: Sample.ID?) -> Sample? {
         guard let id else { return nil }
         return samples.first { $0.id == id }

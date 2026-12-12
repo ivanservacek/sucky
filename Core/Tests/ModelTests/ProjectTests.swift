@@ -98,3 +98,16 @@ import Testing
         #expect(decoded == settings)
     }
 }
+
+@Test func unusedSoundsAreLeftOutWhenWritingButKeptInMemory() {
+    var project = FactoryKit.project(name: "Test")
+    let replaced = project.groups[0].pads[0].sampleID
+    let fresh = Sample(name: "Rec 1", fileName: "rec.wav")
+    project.samples.append(fresh)
+    project.groups[0].pads[0].sampleID = fresh.id
+    let written = project.withoutUnusedSamples()
+    #expect(written.samples.count == 12)
+    #expect(written.samples.contains(fresh))
+    #expect(!written.samples.contains { $0.id == replaced })
+    #expect(project.samples.count == 13)
+}

@@ -68,6 +68,40 @@ extension DeviceState {
         }
     }
 
+    // MARK: Sound library
+
+    /// Keeps a new recording or import so other projects can use it too.
+    func remember(_ buffer: SampleBuffer, named name: String) {
+        sounds.add(buffer, named: name)
+    }
+
+    /// Puts the next or previous sound on the selected pad: first the factory sounds,
+    /// then everything ever recorded or imported, oldest first.
+    func browseSound(by offset: Int) {
+        let voices = FactoryKit.Voice.allCases
+        let saved = sounds.all()
+        let count = voices.count + saved.count
+        let current = browsePosition ?? (offset > 0 ? -1 : 0)
+        let position = (((current + offset) % count) + count) % count
+        browsePosition = position
+        let name: String
+        let buffer: SampleBuffer?
+        if position < voices.count {
+            name = voices[position].displayName
+            buffer = factoryBuffers[voices[position].fileName]
+        } else {
+            let sound = saved[position - voices.count]
+            name = sound.name
+            buffer = sounds.buffer(for: sound)
+        }
+        guard let buffer else {
+            say(String(localized: "Sound \(position + 1) of \(count)"), String(localized: "Could not read that file"))
+            return
+        }
+        assign(buffer, named: name, toPad: selectedPadIndex, keeping: selectedPad)
+        say(String(localized: "Sound \(position + 1) of \(count)"), name)
+    }
+
     @concurrent private nonisolated static func stretch(_ buffer: SampleBuffer, ratio: Double) async -> SampleBuffer {
         SampleBuffer(samples: TimeStretch.stretch(buffer.copySamples(), ratio: ratio), sampleRate: buffer.sampleRate)
     }
