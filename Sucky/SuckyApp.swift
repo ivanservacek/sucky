@@ -10,7 +10,12 @@ struct SuckyApp: App {
         WindowGroup {
             MainScreen()
                 .environment(state)
-                .task { await state.startAudio() }
+                .task {
+                    await state.startAudio()
+                    #if DEBUG
+                    state.stageForScreenshot(ProcessInfo.processInfo.arguments)
+                    #endif
+                }
                 .task { await state.startMidi() }
                 .task { await state.startRemote() }
                 .onChange(of: state.remoteStatus) { state.pushRemoteStatus() }
@@ -52,3 +57,30 @@ struct SuckyApp: App {
         #endif
     }
 }
+
+#if DEBUG
+extension DeviceState {
+    /// Sets up a scene for App Store screenshots: `-demoBeat`, `-openPage track`, `-ambient`.
+    func stageForScreenshot(_ arguments: [String]) {
+        if arguments.contains("-demoBeat") {
+            for (pad, steps) in [(0, [0, 4, 8, 12]), (1, [4, 12]), (3, [2, 6, 10, 14])] {
+                guard pads.indices.contains(pad) else { continue }
+                press(pads[pad])
+                release(pads[pad])
+                for step in steps where !selectedPattern.hasNote(step: step, pad: pad) {
+                    toggleStep(step)
+                }
+            }
+        }
+        if arguments.contains("-ambient") {
+            toggleAmbient()
+        }
+        if let flag = arguments.firstIndex(of: "-openPage"), arguments.indices.contains(flag + 1) {
+            let pages: [String: MorePage] = ["sound": .sound, "steps": .steps, "track": .track, "song": .song, "midi": .midi, "files": .files, "menu": .menu]
+            if let page = pages[arguments[flag + 1]] {
+                open(page)
+            }
+        }
+    }
+}
+#endif
