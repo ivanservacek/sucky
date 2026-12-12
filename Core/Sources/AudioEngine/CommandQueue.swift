@@ -1,3 +1,4 @@
+import Model
 import Synchronization
 
 /// One message from the UI to the render thread. Plain data only, so copying it never allocates.
@@ -21,6 +22,20 @@ struct EngineCommand: BitwiseCopyable {
     var mode: UInt8 = 0
     var choke: Int32 = 0
     var events: UnsafePointer<SequenceEvent>?
+}
+
+extension EngineCommand {
+    /// A pad's playback settings in the form its slot takes them.
+    static func configure(slot: Int, pad: Pad, frameCount: Int) -> EngineCommand {
+        let start = Int(min(pad.trimStart, pad.trimEnd) * Double(frameCount))
+        let end = Int(max(pad.trimStart, pad.trimEnd) * Double(frameCount))
+        let mode: UInt8 = switch pad.playMode {
+        case .oneShot: 0
+        case .gate: 1
+        case .loop: 2
+        }
+        return EngineCommand(kind: .configureSlot, slot: Int32(slot), frameCount: end, rate: pad.pitchRatio, start: start, mode: mode, choke: Int32(pad.chokeGroup ?? 0))
+    }
 }
 
 /// A trigger in the form the render thread reads.

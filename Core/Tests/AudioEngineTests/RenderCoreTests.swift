@@ -296,6 +296,32 @@ import Testing
         #expect(audio.left.contains { abs($0) > 0.01 })
     }
 
+    @Test func instrumentKernelPlaysTheKitFromNotesAndObeysItsLevel() {
+        let kernel = InstrumentKernel(sampleRate: 48_000)
+        var left = [Float](repeating: 0, count: 2048)
+        var right = [Float](repeating: 0, count: 2048)
+        func renderPeak() -> Float {
+            left.withUnsafeMutableBufferPointer { leftBuffer in
+                right.withUnsafeMutableBufferPointer { rightBuffer in
+                    guard let leftBase = leftBuffer.baseAddress, let rightBase = rightBuffer.baseAddress else { return }
+                    kernel.render(frameCount: 2048, left: leftBase, right: rightBase)
+                }
+            }
+            return left.map { abs($0) }.max() ?? 0
+        }
+        #expect(renderPeak() == 0)
+        // A note below the kit does nothing; the first kit note is the kick.
+        kernel.handle(.noteOn(note: 20, velocity: 127))
+        #expect(renderPeak() == 0)
+        kernel.handle(.noteOn(note: InstrumentKernel.firstNote, velocity: 127))
+        #expect(renderPeak() > 0.05)
+        kernel.setLevel(0)
+        _ = renderPeak()
+        kernel.handle(.noteOn(note: InstrumentKernel.firstNote, velocity: 127))
+        _ = renderPeak()
+        #expect(renderPeak() < 0.001)
+    }
+
     @Test func midiWordsBecomeMessages() {
         #expect(MidiMessage.parse(word: 0x2090_3C64) == .noteOn(note: 60, velocity: 100))
         // A note-on with velocity zero is how many keyboards say note-off.

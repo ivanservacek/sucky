@@ -120,14 +120,7 @@ public final class SamplerEngine {
     /// Applies a pad's playback settings to its slot.
     public func configure(slot: Int, pad: Pad) {
         guard let frameCount = frameCounts[slot] else { return }
-        let start = Int(min(pad.trimStart, pad.trimEnd) * Double(frameCount))
-        let end = Int(max(pad.trimStart, pad.trimEnd) * Double(frameCount))
-        let mode: UInt8 = switch pad.playMode {
-        case .oneShot: 0
-        case .gate: 1
-        case .loop: 2
-        }
-        send(EngineCommand(kind: .configureSlot, slot: Int32(slot), frameCount: end, rate: pad.pitchRatio, start: start, mode: mode, choke: Int32(pad.chokeGroup ?? 0)))
+        send(.configure(slot: slot, pad: pad, frameCount: frameCount))
     }
 
     /// Tells the slot the pad was let go; gate and loop sounds stop.
