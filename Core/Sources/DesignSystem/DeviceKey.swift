@@ -164,7 +164,6 @@ public struct DeviceKeyStyle: ButtonStyle {
         KeyCap(title: Text(title), caption: nil, symbol: symbol, role: .standard, isLit: false, isPressed: configuration.isPressed)
             .frame(minWidth: Metrics.minimumKeySize, maxWidth: .infinity, minHeight: Metrics.minimumKeySize, maxHeight: .infinity)
             .contentShape(.rect)
-            .accessibilityLabel(Text(title))
     }
 }
 

@@ -35,11 +35,18 @@ struct FilesPanel: View {
                 DeviceKey("Export", symbol: "square.and.arrow.down", isLit: state.isExporting) {
                     state.exportLoop()
                 }
-                // The system's own share button, dressed as a key.
-                ShareLink(item: SharedLoop(state: state), preview: SharePreview(state.project.name)) {
-                    Text("Share")
+                if state.hasLoop {
+                    // The system's own share button, dressed as a key.
+                    ShareLink(item: SharedLoop(state: state), preview: SharePreview(state.project.name)) {
+                        Text("Share")
+                    }
+                    .buttonStyle(DeviceKeyStyle("Share", symbol: "square.and.arrow.up"))
+                } else {
+                    // Nothing to share yet: an ordinary key that says so, with no sheet.
+                    DeviceKey("Share", symbol: "square.and.arrow.up") {
+                        state.say(String(localized: "Share"), String(localized: "Record a beat first"))
+                    }
                 }
-                .buttonStyle(DeviceKeyStyle("Share", symbol: "square.and.arrow.up"))
             }
         }
     }

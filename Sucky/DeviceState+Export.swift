@@ -14,8 +14,7 @@ extension DeviceState {
 
     func exportLoop() {
         guard !isExporting else { return }
-        let hasNotes = project.patterns.contains { !$0.notes.isEmpty }
-        guard hasNotes || isAmbient else {
+        guard hasLoop else {
             say(String(localized: "Export"), String(localized: "Record a beat first"))
             return
         }
@@ -42,11 +41,15 @@ extension DeviceState {
         say(String(localized: "Export"), saved ? String(localized: "Saved") : String(localized: "Cancelled"))
     }
 
+    /// Whether there is anything to hear: a beat in some pattern, or the ambient layers.
+    var hasLoop: Bool {
+        isAmbient || project.patterns.contains { !$0.notes.isEmpty }
+    }
+
     /// Renders the loop for the share sheet, which asks for the file only once the user
     /// has picked where it goes.
     func renderLoopForSharing() async -> URL? {
-        let hasNotes = project.patterns.contains { !$0.notes.isEmpty }
-        guard hasNotes || isAmbient else {
+        guard hasLoop else {
             say(String(localized: "Share"), String(localized: "Record a beat first"))
             return nil
         }
