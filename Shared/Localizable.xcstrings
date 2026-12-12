@@ -2231,6 +2231,36 @@
           }
         }
       }
+    },
+    "Pick one of your own sounds first": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najprv vyber vlastný zvuk"
+          }
+        }
+      }
+    },
+    "Tap forget again to remove": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťukni Zabudni znova a zmizne"
+          }
+        }
+      }
+    },
+    "Gone from the library. Pads keep it": {
+      "localizations": {
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preč z knižnice. Pady si ho nechajú"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -27,7 +27,8 @@ private final class RenderState: @unchecked Sendable {
     }
 }
 
-/// Sucky as an instrument inside other music apps: the factory kit on notes 36 to 47.
+/// Sucky as an instrument inside other music apps: the pads of the project last open in the
+/// app on notes 36 to 83, or the factory kit on 36 to 47 when the app has not been used yet.
 /// It has no window of its own; the host shows its one control, the level.
 public final class SuckyUnitAudioUnit: AUAudioUnit, @unchecked Sendable {
     private static let levelAddress: AUParameterAddress = 0
@@ -82,7 +83,10 @@ public final class SuckyUnitAudioUnit: AUAudioUnit, @unchecked Sendable {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioUnitErr_FormatNotSupported))
         }
         try super.allocateRenderResources()
-        let kernel = InstrumentKernel(sampleRate: outputBus.format.sampleRate)
+        let sampleRate = outputBus.format.sampleRate
+        // The project last open in the app, or the factory kit when there is none.
+        let kernel = SharedKit.sounds(sampleRate: sampleRate).map { InstrumentKernel(sampleRate: sampleRate, sounds: $0) }
+            ?? InstrumentKernel(sampleRate: sampleRate)
         kernel.setLevel(Float(bitPattern: state.level.load(ordering: .relaxed)))
         let capacity = Int(maximumFramesToRender)
         state.left = .allocate(capacity: capacity)

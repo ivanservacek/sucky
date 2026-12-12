@@ -78,6 +78,7 @@ extension DeviceState {
     /// Puts the next or previous sound on the selected pad: first the factory sounds,
     /// then everything ever recorded or imported, oldest first.
     func browseSound(by offset: Int) {
+        forgetArmed = false
         let voices = FactoryKit.Voice.allCases
         let saved = sounds.all()
         let count = voices.count + saved.count
@@ -100,6 +101,28 @@ extension DeviceState {
         }
         assign(buffer, named: name, toPad: selectedPadIndex, keeping: selectedPad)
         say(String(localized: "Sound \(position + 1) of \(count)"), name)
+    }
+
+    /// Removes the sound SOUND + or SOUND - last landed on from the library, on the second tap.
+    /// Factory sounds stay. Pads already playing the sound keep it.
+    func forgetSound() {
+        let voices = FactoryKit.Voice.allCases
+        let saved = sounds.all()
+        guard let position = browsePosition, position >= voices.count, position - voices.count < saved.count else {
+            forgetArmed = false
+            say(String(localized: "Forget"), String(localized: "Pick one of your own sounds first"))
+            return
+        }
+        let sound = saved[position - voices.count]
+        guard forgetArmed else {
+            forgetArmed = true
+            say(sound.name, String(localized: "Tap forget again to remove"))
+            return
+        }
+        forgetArmed = false
+        sounds.remove(sound)
+        browsePosition = nil
+        say(sound.name, String(localized: "Gone from the library. Pads keep it"))
     }
 
     @concurrent private nonisolated static func stretch(_ buffer: SampleBuffer, ratio: Double) async -> SampleBuffer {

@@ -106,6 +106,8 @@ extension DeviceState {
         peaks = [:]
         history = UndoStack()
         selectedStep = 0
+        // Runs once this project is fully in place, so the plug-in follows project switches.
+        Task { await publishKit() }
         for sample in project.samples {
             if let buffer = factoryBuffers[sample.fileName] ?? stored[sample.fileName] {
                 install(buffer, for: sample.id)
@@ -194,5 +196,31 @@ extension DeviceState {
             await refreshProjectNames()
             say(String(localized: "Files"), String(localized: "Moved to Deleted Projects"))
         }
+    }
+
+    // MARK: Sharing with the instrument plug-in
+
+    /// Leaves a copy of the open project where the plug-in looks for it, so the pads
+    /// play the same sounds inside other music apps. Runs with every save; sound files
+    /// already there are not written again.
+    func publishKit() async {
+        guard let url = ProjectPackageLayout.sharedKitURL else { return }
+        let snapshot = project.withoutUnusedSamples()
+        var audio: [String: StoredAudio] = [:]
+        for sample in snapshot.samples where !publishedFiles.contains(sample.fileName) && !sample.fileName.hasPrefix("factory-") {
+            guard let buffer = buffers[sample.id] else { continue }
+            audio[sample.fileName] = StoredAudio(samples: buffer.copySamples(), sampleRate: buffer.sampleRate)
+        }
+        if let removed = await Self.writeKit(snapshot, audio: audio, to: url) {
+            publishedFiles.formUnion(audio.keys)
+            publishedFiles.subtract(removed)
+        }
+    }
+
+    /// Returns the sound files cleared out of the kit, or nil when the write failed.
+    @concurrent
+    private nonisolated static func writeKit(_ project: Project, audio: [String: StoredAudio], to url: URL) async -> [String]? {
+        guard (try? ProjectStore.save(project, audio: audio, to: url)) != nil else { return nil }
+        return ProjectLibrary.removeOrphans(in: url, keeping: Set(project.samples.map(\.fileName)))
     }
 }

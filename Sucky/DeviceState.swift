@@ -81,6 +81,8 @@ final class DeviceState {
     @ObservationIgnored lazy var sounds = SoundLibrary()
     /// Where SOUND + and SOUND - last stopped in the list of sounds.
     var browsePosition: Int?
+    /// FORGET was tapped once on a library sound; the next tap removes it.
+    var forgetArmed = false
     /// A sound is being fitted to the tempo in the background.
     var isStretching = false
     var midi: MidiInput?
@@ -101,6 +103,8 @@ final class DeviceState {
     var peaks: [Sample.ID: [Float]] = [:]
     var recordingCount = 0
     var savedFiles: Set<String> = []
+    /// Sound files already copied to the container the plug-in reads.
+    var publishedFiles: Set<String> = []
     var pendingSave: Task<Void, Never>?
     private var lastContinuousEdit: (key: String, time: Date)?
     /// The layer waiting for a pad to be frozen into it.
@@ -192,6 +196,7 @@ final class DeviceState {
             // Undo may bring a removed sound back; it then has to be written again.
             savedFiles.subtract(removed)
         }
+        await publishKit()
     }
 
     /// Synthesizes the kit away from the main actor so launch stays responsive.

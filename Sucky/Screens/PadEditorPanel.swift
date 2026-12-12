@@ -8,8 +8,8 @@ struct PadEditorPanel: View {
 
     var body: some View {
         let pad = state.selectedPad ?? Pad(index: state.selectedPadIndex)
-        // Three rows of controls come first. The label and the waveform appear when there is room.
-        let controls = 3 * Metrics.minimumKeySize + 2 * Metrics.gridSpacing
+        // Four rows of controls come first. The label and the waveform appear when there is room.
+        let controls = 4 * Metrics.minimumKeySize + 3 * Metrics.gridSpacing
         return GeometryReader { proxy in
             VStack(alignment: .leading, spacing: Metrics.gridSpacing) {
                 let showsWaveform = proxy.size.height >= controls + 60
@@ -41,15 +41,21 @@ struct PadEditorPanel: View {
                     DeviceKey("Slice", symbol: "scissors") {
                         state.sliceAcrossPads()
                     }
+                    .unitSpan(2)
                     DeviceKey("Fit", symbol: "arrow.left.and.right", isLit: state.isStretching) {
                         state.fitToTempo()
                     }
+                    .unitSpan(2)
                     DeviceKey("Sound −", symbol: "chevron.left") {
                         state.browseSound(by: -1)
                     }
                     DeviceKey("Sound +", symbol: "chevron.right") {
                         state.browseSound(by: 1)
                     }
+                    DeviceKey("Forget", symbol: "trash", role: state.forgetArmed ? .accent : .standard, isLit: state.forgetArmed) {
+                        state.forgetSound()
+                    }
+                    .unitSpan(2)
                 }
                 // With room to spare, the waveform gets a real share of it.
                 .frame(minHeight: controls, maxHeight: showsWaveform ? max(controls, proxy.size.height * 0.7) : .infinity)

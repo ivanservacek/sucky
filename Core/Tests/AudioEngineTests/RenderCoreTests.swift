@@ -544,4 +544,28 @@ import Testing
             #expect(abs(samples.last ?? 1) < 0.01, "\(voice) ends on a click")
         }
     }
+
+    @Test func instrumentPlaysAProjectsPadsOnTheirOwnNotes() {
+        // A steady tone on pad 2 of group B, at half the host's sample rate.
+        let tone = SampleBuffer(samples: [Float](repeating: 0.5, count: 24_000), sampleRate: 24_000)
+        let slot = PadGroup.padCount + 1
+        let kernel = InstrumentKernel(sampleRate: 48_000, sounds: [InstrumentSound(slot: slot, buffer: tone, pad: Pad(index: 1))])
+        var left = [Float](repeating: 0, count: 4_800)
+        var right = [Float](repeating: 0, count: 4_800)
+        func loudest() -> Float {
+            left.withUnsafeMutableBufferPointer { l in
+                right.withUnsafeMutableBufferPointer { r in
+                    if let lp = l.baseAddress, let rp = r.baseAddress {
+                        kernel.render(frameCount: 4_800, left: lp, right: rp)
+                    }
+                }
+            }
+            return left.map(abs).max() ?? 0
+        }
+        // A note with no sound on it stays silent.
+        kernel.handle(.noteOn(note: InstrumentKernel.firstNote, velocity: 127))
+        #expect(loudest() == 0)
+        kernel.handle(.noteOn(note: InstrumentKernel.firstNote + slot, velocity: 127))
+        #expect(loudest() > 0.05)
+    }
 }

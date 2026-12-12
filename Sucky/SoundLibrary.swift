@@ -45,6 +45,14 @@ final class SoundLibrary {
         Task { await Self.write(buffer, to: url) }
     }
 
+    /// Takes a sound out of the library. Pads that already play it keep their own copy.
+    func remove(_ sound: LibrarySound) {
+        guard let container else { return }
+        try? FileManager.default.removeItem(at: folder.appending(path: sound.fileName))
+        container.mainContext.delete(sound)
+        try? container.mainContext.save()
+    }
+
     func buffer(for sound: LibrarySound) -> SampleBuffer? {
         try? SampleBuffer(contentsOf: folder.appending(path: sound.fileName))
     }
